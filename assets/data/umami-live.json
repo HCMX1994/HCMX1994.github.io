@@ -3,23 +3,23 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-01T02:39:33.872+00:00",
+  "captured_at": "2026-12-01T22:52:05.449+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 0,
+  "current_month_visitors": 4,
   "totals": {
-    "visits": 637,
-    "pageviews": 840
+    "visits": 642,
+    "pageviews": 845
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 300
+      "visits": 302
     },
     {
       "code": "SG",
-      "visits": 169
+      "visits": 171
     },
     {
       "code": "US",
@@ -35,7 +35,7 @@
     },
     {
       "code": "SA",
-      "visits": 10
+      "visits": 11
     },
     {
       "code": "VN",
@@ -150,12 +150,12 @@
     {
       "country": "SG",
       "name": "Singapore",
-      "visits": 168
+      "visits": 170
     },
     {
       "country": "GB",
       "name": "London",
-      "visits": 124
+      "visits": 126
     },
     {
       "country": "GB",
@@ -214,6 +214,11 @@
     },
     {
       "country": "SA",
+      "name": "Thuwal",
+      "visits": 4
+    },
+    {
+      "country": "SA",
       "name": "‘Uqlat aş Şuqūr",
       "visits": 4
     },
@@ -225,11 +230,6 @@
     {
       "country": "MX",
       "name": "Mexico City",
-      "visits": 3
-    },
-    {
-      "country": "SA",
-      "name": "Thuwal",
       "visits": 3
     },
     {

@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-11-30T08:43:56.202+00:00",
+  "captured_at": "2026-12-01T02:39:33.872+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
-  "current_month": "2026-11",
-  "current_month_visitors": 151,
+  "current_month": "2026-12",
+  "current_month_visitors": 0,
   "totals": {
-    "visits": 634,
-    "pageviews": 836
+    "visits": 637,
+    "pageviews": 840
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 299
+      "visits": 300
     },
     {
       "code": "SG",
@@ -23,7 +23,7 @@
     },
     {
       "code": "US",
-      "visits": 71
+      "visits": 72
     },
     {
       "code": "HK",
@@ -35,7 +35,7 @@
     },
     {
       "code": "SA",
-      "visits": 9
+      "visits": 10
     },
     {
       "code": "VN",
@@ -155,7 +155,7 @@
     {
       "country": "GB",
       "name": "London",
-      "visits": 123
+      "visits": 124
     },
     {
       "country": "GB",
@@ -170,7 +170,7 @@
     {
       "country": "US",
       "name": "Council Bluffs",
-      "visits": 21
+      "visits": 22
     },
     {
       "country": "GB",
@@ -225,6 +225,11 @@
     {
       "country": "MX",
       "name": "Mexico City",
+      "visits": 3
+    },
+    {
+      "country": "SA",
+      "name": "Thuwal",
       "visits": 3
     },
     {
@@ -290,11 +295,6 @@
     {
       "country": "SA",
       "name": "Riyadh",
-      "visits": 2
-    },
-    {
-      "country": "SA",
-      "name": "Thuwal",
       "visits": 2
     },
     {

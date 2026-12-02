@@ -1059,3 +1059,7 @@ body.collegiate-site #main .hero-appointment a:focus{color:inherit;text-decorati
 body.collegiate-site #main .hero--profile-summary h1{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 body.collegiate-site #main .hero--profile-summary .hero-person-name{min-width:0}
 body.collegiate-site #main .hero--profile-summary .hero-name-credentials{font-family:var(--font);font-size:18px;line-height:1.5;font-weight:600;letter-spacing:.15px;color:var(--accent);white-space:normal}
+
+/* Keep odd appointment and news counts aligned after removing an entry. */
+body.collegiate-site #main .hero-professional>.hero-appointment:last-child:nth-child(odd),
+body.collegiate-site #main .news-section>.news-list>.news-item:last-child:nth-child(odd){grid-column:1/-1}

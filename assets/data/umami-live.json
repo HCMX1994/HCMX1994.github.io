@@ -3,23 +3,23 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-06T13:43:30.727+00:00",
+  "captured_at": "2026-12-06T22:49:56.84+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 16,
+  "current_month_visitors": 18,
   "totals": {
-    "visits": 670,
-    "pageviews": 889
+    "visits": 673,
+    "pageviews": 892
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 323
+      "visits": 325
     },
     {
       "code": "SG",
-      "visits": 171
+      "visits": 172
     },
     {
       "code": "US",
@@ -150,12 +150,12 @@
     {
       "country": "SG",
       "name": "Singapore",
-      "visits": 170
+      "visits": 171
     },
     {
       "country": "GB",
       "name": "London",
-      "visits": 131
+      "visits": 133
     },
     {
       "country": "GB",

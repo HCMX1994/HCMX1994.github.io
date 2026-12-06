@@ -1135,3 +1135,29 @@ body.collegiate-site #main .hero--profile-summary .hero-name-credentials{font-fa
 /* Keep odd appointment and news counts aligned after removing an entry. */
 body.collegiate-site #main .hero-professional>.hero-appointment:last-child:nth-child(odd),
 body.collegiate-site #main .news-section>.news-list>.news-item:last-child:nth-child(odd){grid-column:1/-1}
+
+/* === Polish 2026-12-06: deep-teal emphasis (方案2). Remove this block to revert. === */
+.collegiate-site{overflow-x:clip}
+.collegiate-site .site-header{box-shadow:none}
+.collegiate-site .hero{position:relative;color:#f3f6f7}
+.collegiate-site .hero:before{content:"";position:absolute;z-index:-1;top:0;bottom:-130px;left:50%;width:100vw;transform:translateX(-50%);background:radial-gradient(ellipse at 80% 0%,rgba(168,197,203,.18),transparent 60%),linear-gradient(180deg,#173a49,#1d4a5a)}
+.collegiate-site .hero .eyebrow{color:#a8c5cb}
+.collegiate-site .hero h1,.collegiate-site .hero a{color:#fff}
+.collegiate-site .hero-name-credentials{color:#a8c5cb!important}
+.collegiate-site .hero-appointment dd,.collegiate-site .hero-appointment dd a{color:#c9d8dc!important}
+.collegiate-site .hero-portrait-window{border-radius:10px;outline:1px solid rgba(255,255,255,.25);outline-offset:8px}
+.collegiate-site .academic-overview{position:relative;background:#fff;border:0;border-radius:14px;box-shadow:0 24px 50px -24px rgba(10,30,40,.45)}
+.collegiate-site .news-section,.collegiate-site .projects-section,.collegiate-site .recognition-section{position:relative}
+.collegiate-site .news-section:before,.collegiate-site .projects-section:before,.collegiate-site .recognition-section:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:#eef3f2}
+.collegiate-site .project-card{border-top-color:var(--accent);border-radius:0 0 10px 10px}
+.collegiate-site .scholar-panel{background:#173a49;color:#f3f6f7;border:0;border-radius:12px}
+.collegiate-site .scholar-panel strong{color:#fff;font-size:54px}
+.collegiate-site .scholar-panel span,.collegiate-site .scholar-panel p{color:#a8c5cb}
+.collegiate-site .contact-section{position:relative;color:#f3f6f7}
+.collegiate-site .contact-section:before{content:"";position:absolute;z-index:-1;top:-40px;bottom:-40px;left:50%;width:100vw;transform:translateX(-50%);background:#173a49}
+.collegiate-site .contact-section h2,.collegiate-site .contact-section a{color:#fff}
+.collegiate-site .contact-section p{color:#c9d8dc}
+.collegiate-site .visitor-panel{border-radius:14px}
+.collegiate-site .hero-appointment dt,.collegiate-site .hero-appointment dt a{color:#fff!important}
+.collegiate-site .scholar-panel p,.collegiate-site .scholar-panel p *{color:#a8c5cb!important}
+/* === End polish 2026-12-06 === */

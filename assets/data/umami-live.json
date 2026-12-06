@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-06T05:00:07.733+00:00",
+  "captured_at": "2026-12-06T12:57:51.276+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 13,
+  "current_month_visitors": 15,
   "totals": {
-    "visits": 662,
-    "pageviews": 881
+    "visits": 666,
+    "pageviews": 885
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 316
+      "visits": 319
     },
     {
       "code": "SG",
@@ -23,7 +23,7 @@
     },
     {
       "code": "US",
-      "visits": 75
+      "visits": 76
     },
     {
       "code": "HK",
@@ -160,7 +160,7 @@
     {
       "country": "GB",
       "name": "Wembley",
-      "visits": 116
+      "visits": 118
     },
     {
       "country": "GB",
@@ -238,6 +238,11 @@
       "visits": 3
     },
     {
+      "country": "US",
+      "name": "San Jose",
+      "visits": 3
+    },
+    {
       "country": "VN",
       "name": "Hanoi",
       "visits": 3
@@ -300,11 +305,6 @@
     {
       "country": "US",
       "name": "New York City",
-      "visits": 2
-    },
-    {
-      "country": "US",
-      "name": "San Jose",
       "visits": 2
     },
     {
@@ -470,6 +470,11 @@
     {
       "country": "GB",
       "name": "Leicester",
+      "visits": 1
+    },
+    {
+      "country": "GB",
+      "name": "Luton",
       "visits": 1
     },
     {

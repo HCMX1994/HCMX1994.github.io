@@ -1161,3 +1161,15 @@ body.collegiate-site #main .news-section>.news-list>.news-item:last-child:nth-ch
 .collegiate-site .hero-appointment dt,.collegiate-site .hero-appointment dt a{color:#fff!important}
 .collegiate-site .scholar-panel p,.collegiate-site .scholar-panel p *{color:#a8c5cb!important}
 /* === End polish 2026-12-06 === */
+
+/* === WoS editor records 2026-12-06: two WoS metrics side by side, editorial service on its own row === */
+.collegiate-site .service-highlights{grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+.collegiate-site .service-highlights>.editorial-appointment{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}
+.collegiate-site .service-highlights .review-metric-items{display:grid;grid-template-columns:repeat(2,max-content);column-gap:0;align-items:start}
+.collegiate-site .service-highlights .review-metric-items>.review-metric-link{flex-direction:column;align-items:flex-start;gap:9px}
+.collegiate-site .service-highlights .review-metric-items>.review-metric-link+.review-metric-link{border-left:1px solid var(--line);margin-left:32px;padding-left:32px}
+@media(max-width:460px){
+  .collegiate-site .service-highlights .review-metric-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collegiate-site .service-highlights .review-metric-items>.review-metric-link+.review-metric-link{margin-left:18px;padding-left:18px}
+}
+/* === End WoS editor records 2026-12-06 === */

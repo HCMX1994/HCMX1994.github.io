@@ -2,10 +2,11 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from update_wos import PROFILE_URL, RESEARCHER_ID, parse_observation, refresh, render_panel
+from update_wos import (EDITOR_LABEL, PROFILE_URL, RESEARCHER_ID, parse_counts, parse_observation,
+                        refresh, render_panel)
 
 NOW = datetime(2026, 9, 26, 8, tzinfo=timezone.utc)
 
@@ -82,6 +83,52 @@ class ReviewSnapshotTests(unittest.TestCase):
             fallback = render_panel(output, NOW)
             self.assertIn('View peer reviews', fallback)
             self.assertNotIn('<strong>0', fallback)
+
+    def test_editor_records_exact_label_and_optional(self):
+        page = self.observation('234')
+        page['rows'] = [{'label': ' Total documents ', 'count': '33'},
+                        {'label': 'Verified peer reviews', 'count': '234'},
+                        {'label': 'Verified editor records', 'count': ' 2 '},
+                        {'label': 'Awarded grants', 'count': '0'}]
+        self.assertEqual(parse_counts(page), {'verified_peer_reviews': 234, 'verified_editor_records': 2})
+        self.assertEqual(parse_observation(page, EDITOR_LABEL), 2)
+        for rows in (page['rows'][:2], page['rows'][:3] + [page['rows'][2]],
+                     page['rows'][:2] + [{'label': 'Verified editor records', 'count': 'Loading'}]):
+            partial = dict(page, rows=rows)
+            self.assertEqual(parse_counts(partial), {'verified_peer_reviews': 234, 'verified_editor_records': None})
+        no_reviews = dict(page, rows=page['rows'][2:])
+        with self.assertRaises(ValueError):
+            parse_counts(no_reviews)
+
+    def test_editor_records_snapshot_and_render(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'wos.json'
+            # Legacy snapshot without the field still validates and renders a single metric.
+            refresh(output, lambda: 231, NOW)
+            legacy = render_panel(output, NOW)
+            self.assertIn('<strong>231</strong>', legacy)
+            self.assertNotIn(EDITOR_LABEL, legacy)
+            day = timedelta(days=1)
+            data = refresh(output, lambda: {'verified_peer_reviews': 234, 'verified_editor_records': 2}, NOW + day)
+            self.assertEqual(data['verified_editor_records'], 2)
+            panel = render_panel(output, NOW + day)
+            self.assertLess(panel.index('<strong>234</strong>'), panel.index('<strong>2</strong>'))
+            self.assertIn(EDITOR_LABEL, panel)
+            self.assertEqual(panel.count('Last verified'), 1)
+            # Unreadable or suspicious editor counts keep the last good value; reviews still update.
+            tomorrow = NOW + 2 * day
+            for editor in (None, 0, -1, '3'):
+                data = refresh(output, lambda: {'verified_peer_reviews': 235, 'verified_editor_records': editor}, tomorrow)
+                self.assertEqual(data['verified_editor_records'], 2)
+                self.assertEqual(data['verified_peer_reviews'], 235)
+                tomorrow += day
+            # The zero-drop guard for reviews still applies.
+            with self.assertRaises(ValueError):
+                refresh(output, lambda: {'verified_peer_reviews': 0, 'verified_editor_records': 2}, tomorrow)
+            bad = json.loads(output.read_text(encoding='utf-8'))
+            bad['verified_editor_records'] = -1
+            output.write_text(json.dumps(bad), encoding='utf-8')
+            self.assertIn('View peer reviews', render_panel(output, NOW))
 
 
 if __name__ == '__main__':

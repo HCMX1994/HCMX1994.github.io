@@ -17,20 +17,34 @@ PROFILE_URL = f'https://www.webofscience.com/wos/author/record/{RESEARCHER_ID}'
 OUTPUT = Path(__file__).resolve().parents[1] / 'assets/data/wos.json'
 
 
-def parse_observation(observation):
+REVIEWS_LABEL = 'Verified peer reviews'
+EDITOR_LABEL = 'Verified editor records'
+
+
+def parse_observation(observation, label=REVIEWS_LABEL):
     """Require the requested profile and the exact metric, not a nearby count."""
     url = urlsplit(observation['url'])
     if url.hostname != 'www.webofscience.com' or url.path.rstrip('/') != urlsplit(PROFILE_URL).path:
         raise ValueError('Unexpected profile URL')
     if RESEARCHER_ID not in observation['identity'] or not re.search(r'Xuekang\s+Liu', observation['name']):
         raise ValueError('Unexpected researcher')
-    rows = observation['rows']
-    if len(rows) != 1 or rows[0]['label'].strip() != 'Verified peer reviews':
-        raise ValueError('Missing or ambiguous review count')
+    rows = [row for row in observation['rows'] if row['label'].strip() == label]
+    if len(rows) != 1:
+        raise ValueError(f'Missing or ambiguous count: {label}')
     value = rows[0]['count'].strip()
     if not re.fullmatch(r'\d+|\d{1,3}(?:,\d{3})+', value):
-        raise ValueError('Review count is not a whole number')
+        raise ValueError('Count is not a whole number')
     return int(value.replace(',', ''))
+
+
+def parse_counts(observation):
+    """Peer reviews are required; editor records are optional (None if unreadable)."""
+    counts = {'verified_peer_reviews': parse_observation(observation, REVIEWS_LABEL)}
+    try:
+        counts['verified_editor_records'] = parse_observation(observation, EDITOR_LABEL)
+    except ValueError:
+        counts['verified_editor_records'] = None
+    return counts
 
 
 def validate_snapshot(data):
@@ -39,6 +53,10 @@ def validate_snapshot(data):
     count = data['verified_peer_reviews']
     if type(count) is not int or count < 0:
         raise ValueError('Invalid review count')
+    if 'verified_editor_records' in data:
+        editor = data['verified_editor_records']
+        if type(editor) is not int or editor < 0:
+            raise ValueError('Invalid editor record count')
     checked = datetime.fromisoformat(data['checked_at'].replace('Z', '+00:00'))
     if checked.tzinfo is None:
         raise ValueError('Verification time needs a timezone')
@@ -61,9 +79,9 @@ def fetch_count():
             if response is not None and response.status >= 400:
                 raise ValueError(f'Public profile returned HTTP {response.status}')
             stage = 'wait for verified-review label'
-            label = page.get_by_text('Verified peer reviews', exact=True)
+            label = page.get_by_text(REVIEWS_LABEL, exact=True)
             label.wait_for(state='visible', timeout=60000)
-            rows = page.locator('p.summary-item').filter(has=label)
+            rows = page.locator('p.summary-item')
             observation = {
                 'url': page.url,
                 'name': ' '.join(page.get_by_role('heading', level=1).all_text_contents()),
@@ -73,7 +91,7 @@ def fetch_count():
                     count: row.querySelector('.summary-count')?.textContent || ''
                 }))'''),
             }
-            return parse_observation(observation)
+            return parse_counts(observation)
         except Exception:
             # Public, signed-out page text helps distinguish loading failures from
             # access challenges. Never log cookies, network payloads or URL queries.
@@ -100,24 +118,38 @@ def refresh(output=OUTPUT, fetch=fetch_count, now=None):
         if previous['method'] == 'public-profile-browser' and checked.astimezone(timezone.utc).date() == now.date():
             print('WoS already verified today; keeping the daily snapshot.')
             return previous
-    count = fetch()
+    result = fetch()
+    # fetch() returns a dict of counts; a bare int (reviews only) is still accepted.
+    counts = result if isinstance(result, dict) else {'verified_peer_reviews': result}
+    count = counts.get('verified_peer_reviews')
     if type(count) is not int or count < 0:
         raise ValueError('Invalid review count')
     # A login/loading page must never silently reset a populated total to zero.
     if previous and previous['verified_peer_reviews'] > 0 and count == 0:
         raise ValueError('Unexpected zero; previous snapshot preserved')
-    snapshot = validate_snapshot({
+    editor = counts.get('verified_editor_records')
+    previous_editor = previous.get('verified_editor_records') if previous else None
+    if type(editor) is not int or editor < 0 or (editor == 0 and previous_editor):
+        # Optional metric: an unreadable or suspicious value keeps the last good one.
+        if editor is not None:
+            print('WoS editor record count looked wrong; keeping the previous value.', file=sys.stderr)
+        editor = previous_editor
+    snapshot = {
         'researcher_id': RESEARCHER_ID,
         'verified_peer_reviews': count,
         'checked_at': now.isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'source': PROFILE_URL,
         'method': 'public-profile-browser',
-    })
+    }
+    if editor is not None:
+        snapshot['verified_editor_records'] = editor
+    snapshot = validate_snapshot(snapshot)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output)
-    print(f'WoS public profile verified: {count} peer reviews.')
+    extra = f', {editor} editor records' if editor is not None else ''
+    print(f'WoS public profile verified: {count} peer reviews{extra}.')
     return snapshot
 
 
@@ -129,11 +161,20 @@ def render_panel(output=OUTPUT, now=None):
         now = now or datetime.now(timezone.utc)
         pending = ' · Update pending' if data['method'] == 'public-profile-browser' and (now - checked).total_seconds() > 3 * 86400 else ''
         label = checked.strftime('%d %b %Y').lstrip('0')
-        return (f'<div class="review-metric" aria-label="Web of Science verified peer reviews">'
-                f'<a class="review-metric-link" href="{PROFILE_URL}">'
-                f'<strong>{data["verified_peer_reviews"]:,}</strong>'
-                '<span>Verified peer reviews<span class="review-metric-source">Web of Science '
-                '<span aria-hidden="true">↗</span></span></span></a>'
+
+        def metric(value, text):
+            return (f'<a class="review-metric-link" href="{PROFILE_URL}">'
+                    f'<strong>{value:,}</strong>'
+                    f'<span>{text}<span class="review-metric-source">Web of Science '
+                    '<span aria-hidden="true">↗</span></span></span></a>')
+
+        items = metric(data['verified_peer_reviews'], REVIEWS_LABEL)
+        aria = 'Web of Science verified peer reviews'
+        if 'verified_editor_records' in data:
+            items += metric(data['verified_editor_records'], EDITOR_LABEL)
+            aria = 'Web of Science verified peer reviews and editor records'
+        return (f'<div class="review-metric" aria-label="{aria}">'
+                f'<div class="review-metric-items">{items}</div>'
                 f'<p>Last verified <time datetime="{escape(data["checked_at"])}">{label}</time>{pending}</p></div>')
     except (OSError, ValueError, KeyError, TypeError):
         return f'<p><a class="person-link" href="{PROFILE_URL}">View peer reviews on Web of Science ↗</a></p>'

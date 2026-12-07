@@ -51,3 +51,22 @@
     }).catch(() => {document.getElementById('scholar-status').textContent = 'Metrics temporarily unavailable. View the latest figures on Google Scholar.';});
   }
 })();
+
+/* Mobile header: the Menu button opens and closes the main navigation (hidden on desktop). */
+(() => {
+  'use strict';
+  const header = document.querySelector('.site-header');
+  const toggle = header && header.querySelector('.nav-toggle');
+  if (!toggle) return;
+  const label = toggle.querySelector('.nav-toggle-label');
+  header.classList.add('nav-ready');
+  const setOpen = (open) => {
+    header.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+  };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('nav-open')));
+  header.querySelectorAll('nav a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
+})();

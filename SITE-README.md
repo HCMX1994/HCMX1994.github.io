@@ -63,3 +63,9 @@ The free plan currently includes 250 requests per month (checked 6 October 2026)
 - The service block shows both metrics side by side (234 · 2), one "Last verified" line under them, and Editorial service on its own row below. CSS: `WoS editor records 2026-12-06` block at the end of `assets/css/academic-home.css`. Tests: `scripts/test_update_wos.py` (7 tests).
 - The count is refreshed daily on the owner's PC by the Windows task `Homepage WoS review sync` (`G:\Codex\自动任务\WoS审稿同步\`), which pushes only `assets/data/wos.json` from its own clone of master. It picks up the editor-records logic now that these script changes are on master.
 - Preview screenshots are deleted after review and are not kept on disk.
+
+### Compact mobile header with a Menu button (2026-12-07)
+
+- On screens up to 760px the dark header is now one row: `XL / Xuekang Liu` on the left and a `Menu` button on the right. Tapping it drops down a two-column panel with the eight section links and a full-width `Get in touch`; it closes on a link tap, an outside tap, Escape or the `Close` button. Desktop and tablet layouts (above 760px) are unchanged; the button is `display:none` there.
+- Markup: `<button class="nav-toggle">` plus `id="site-nav"` on the main `<nav>` in `_includes/academic-home.html` (shared by every page). Script: small IIFE appended to `assets/js/profile-stats.js` (loaded on all pages); it adds `.nav-ready` to the header, so without JavaScript the links simply stay visible below the name. Styles: the `Mobile header 2026-12-07` block at the end of `assets/css/academic-home.css`.
+- Revert: remove that CSS block, the JS IIFE and the button/id. Originals are in `local/mobile-header-20261207/`.

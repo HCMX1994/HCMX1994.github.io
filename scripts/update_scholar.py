@@ -114,7 +114,11 @@ def main():
     provider = 'SerpApi' if api_key else 'public profile'
     try:
         metrics = fetch_metrics(api_key)
-        snapshot = {'author_id': AUTHOR_ID, **metrics, 'updated_at': datetime.now(timezone.utc).date().isoformat(), 'source': URL}
+        now = datetime.now(timezone.utc)
+        # checked_at changes on every successful verification, even when the
+        # numbers are unchanged; updated_at (date only) is kept for compatibility.
+        snapshot = {'author_id': AUTHOR_ID, **metrics, 'updated_at': now.date().isoformat(),
+                    'checked_at': now.isoformat(timespec='seconds').replace('+00:00', 'Z'), 'source': URL}
         temporary = OUTPUT.with_suffix('.tmp')
         temporary.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
         temporary.replace(OUTPUT)

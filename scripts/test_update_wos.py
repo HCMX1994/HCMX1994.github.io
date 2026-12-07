@@ -5,8 +5,11 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from update_wos import (EDITOR_LABEL, PROFILE_URL, RESEARCHER_ID, parse_counts, parse_observation,
-                        refresh, render_panel)
+import sys
+from unittest.mock import patch
+
+from update_wos import (EDITOR_LABEL, PROFILE_URL, RESEARCHER_ID, london_label, parse_counts,
+                        parse_observation, refresh, render_panel)
 
 NOW = datetime(2026, 9, 26, 8, tzinfo=timezone.utc)
 
@@ -73,7 +76,7 @@ class ReviewSnapshotTests(unittest.TestCase):
             self.assertEqual(refresh(output, lambda: 212, NOW)['verified_peer_reviews'], 212)
             stale = render_panel(output, datetime(2026, 10, 1, tzinfo=timezone.utc))
             self.assertIn('Update pending', stale)
-            self.assertIn('26 Sep 2026', stale)
+            self.assertIn('26 Sep 2026, 09:00 BST', stale)
             self.assertIn(PROFILE_URL, stale)
             manual = json.loads(output.read_text(encoding='utf-8'))
             manual['method'] = 'public-profile-manual-check'
@@ -129,6 +132,27 @@ class ReviewSnapshotTests(unittest.TestCase):
             bad['verified_editor_records'] = -1
             output.write_text(json.dumps(bad), encoding='utf-8')
             self.assertIn('View peer reviews', render_panel(output, NOW))
+
+    def test_last_verified_uses_london_time_and_zone(self):
+        cases = {
+            datetime(2026, 12, 7, 9, 30, 5, tzinfo=timezone.utc): '7 Dec 2026, 09:30 GMT',
+            datetime(2026, 7, 1, 23, 5, tzinfo=timezone.utc): '2 Jul 2026, 00:05 BST',
+            datetime(2026, 3, 29, 0, 59, tzinfo=timezone.utc): '29 Mar 2026, 00:59 GMT',
+            datetime(2026, 3, 29, 1, 0, tzinfo=timezone.utc): '29 Mar 2026, 02:00 BST',
+            datetime(2026, 10, 25, 0, 59, tzinfo=timezone.utc): '25 Oct 2026, 01:59 BST',
+            datetime(2026, 10, 25, 1, 0, tzinfo=timezone.utc): '25 Oct 2026, 01:00 GMT',
+        }
+        # Same result with and without the tz database (Windows Python may lack tzdata).
+        for without_tzdata in (False, True):
+            with patch.dict(sys.modules, {'zoneinfo': None} if without_tzdata else {}):
+                for moment, expected in cases.items():
+                    with self.subTest(moment=moment, without_tzdata=without_tzdata):
+                        self.assertEqual(london_label(moment), expected)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'wos.json'
+            refresh(output, lambda: 234, datetime(2026, 12, 7, 9, 30, 5, tzinfo=timezone.utc))
+            panel = render_panel(output, datetime(2026, 12, 7, 10, tzinfo=timezone.utc))
+            self.assertIn('Last verified <time datetime="2026-12-07T09:30:05Z">7 Dec 2026, 09:30 GMT</time></p>', panel)
 
 
 if __name__ == '__main__':

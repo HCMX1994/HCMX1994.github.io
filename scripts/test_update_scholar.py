@@ -44,7 +44,11 @@ class ScholarTests(unittest.TestCase):
             response.read.return_value=self.table().encode()
             with patch.object(updater,'OUTPUT',output), patch.object(updater,'urlopen',return_value=response):
                 self.assertEqual(updater.main(),0)
-            self.assertEqual(json.loads(output.read_text())['citations'],1234)
+            saved=json.loads(output.read_text())
+            self.assertEqual(saved['citations'],1234)
+            # Exact UTC verification time, refreshed on every success even if metrics are unchanged.
+            self.assertRegex(saved['checked_at'], r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
+            self.assertEqual(saved['updated_at'], saved['checked_at'][:10])
             self.assertFalse(output.with_suffix('.tmp').exists())
 
     def api_result(self):

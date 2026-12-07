@@ -7,7 +7,7 @@ saved cookies, or review-level records are used.
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -15,6 +15,28 @@ from urllib.parse import urlsplit
 RESEARCHER_ID = 'GLN-3431-2022'
 PROFILE_URL = f'https://www.webofscience.com/wos/author/record/{RESEARCHER_ID}'
 OUTPUT = Path(__file__).resolve().parents[1] / 'assets/data/wos.json'
+
+
+def _london(moment):
+    """Convert to UK local time; fall back to the UK DST rule without tzdata."""
+    moment = moment.astimezone(timezone.utc)
+    try:
+        from zoneinfo import ZoneInfo
+        local = moment.astimezone(ZoneInfo('Europe/London'))
+        return local, local.tzname()
+    except Exception:
+        def last_sunday(month):
+            day = datetime(moment.year, month, 31, 1, tzinfo=timezone.utc)
+            return day - timedelta(days=(day.weekday() + 1) % 7)
+        if last_sunday(3) <= moment < last_sunday(10):
+            return moment + timedelta(hours=1), 'BST'
+        return moment, 'GMT'
+
+
+def london_label(moment):
+    """Format as '7 Dec 2026, 09:30 GMT' (24-hour London time, GMT or BST)."""
+    local, zone = _london(moment)
+    return f'{local.day} {local:%b %Y}, {local:%H:%M} {zone}'
 
 
 REVIEWS_LABEL = 'Verified peer reviews'
@@ -160,7 +182,7 @@ def render_panel(output=OUTPUT, now=None):
         checked = datetime.fromisoformat(data['checked_at'].replace('Z', '+00:00'))
         now = now or datetime.now(timezone.utc)
         pending = ' · Update pending' if data['method'] == 'public-profile-browser' and (now - checked).total_seconds() > 3 * 86400 else ''
-        label = checked.strftime('%d %b %Y').lstrip('0')
+        label = london_label(checked)
 
         def metric(value, text):
             return (f'<a class="review-metric-link" href="{PROFILE_URL}">'

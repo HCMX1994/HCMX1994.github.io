@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-10T08:54:38.582+00:00",
+  "captured_at": "2026-12-11T05:59:14.5+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 24,
+  "current_month_visitors": 27,
   "totals": {
-    "visits": 697,
-    "pageviews": 925
+    "visits": 704,
+    "pageviews": 961
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 345
+      "visits": 348
     },
     {
       "code": "SG",
@@ -23,7 +23,7 @@
     },
     {
       "code": "US",
-      "visits": 77
+      "visits": 81
     },
     {
       "code": "HK",
@@ -164,7 +164,7 @@
     {
       "country": "GB",
       "name": "Wembley",
-      "visits": 126
+      "visits": 129
     },
     {
       "country": "GB",
@@ -224,6 +224,11 @@
     {
       "country": "SA",
       "name": "‘Uqlat aş Şuqūr",
+      "visits": 4
+    },
+    {
+      "country": "US",
+      "name": "El Segundo",
       "visits": 4
     },
     {

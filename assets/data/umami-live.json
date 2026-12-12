@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-11T05:59:14.5+00:00",
+  "captured_at": "2026-12-12T01:40:02.088+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 27,
+  "current_month_visitors": 29,
   "totals": {
-    "visits": 704,
-    "pageviews": 961
+    "visits": 706,
+    "pageviews": 965
   },
   "countries": [
     {
@@ -83,6 +83,10 @@
     },
     {
       "code": "ID",
+      "visits": 2
+    },
+    {
+      "code": "IE",
       "visits": 2
     },
     {
@@ -304,6 +308,11 @@
     {
       "country": "HK",
       "name": "Tung Chung",
+      "visits": 2
+    },
+    {
+      "country": "IE",
+      "name": "Dublin",
       "visits": 2
     },
     {

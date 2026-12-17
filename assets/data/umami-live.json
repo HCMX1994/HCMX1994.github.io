@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-16T21:15:15.384+00:00",
+  "captured_at": "2026-12-17T06:09:53.427+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 38,
+  "current_month_visitors": 40,
   "totals": {
-    "visits": 717,
-    "pageviews": 976
+    "visits": 719,
+    "pageviews": 981
   },
   "countries": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "code": "SG",
-      "visits": 176
+      "visits": 177
     },
     {
       "code": "US",
@@ -54,6 +54,10 @@
       "visits": 4
     },
     {
+      "code": "FR",
+      "visits": 3
+    },
+    {
       "code": "MX",
       "visits": 3
     },
@@ -79,10 +83,6 @@
     },
     {
       "code": "ES",
-      "visits": 2
-    },
-    {
-      "code": "FR",
       "visits": 2
     },
     {
@@ -158,7 +158,7 @@
     {
       "country": "SG",
       "name": "Singapore",
-      "visits": 175
+      "visits": 176
     },
     {
       "country": "GB",
@@ -473,6 +473,11 @@
     {
       "country": "FR",
       "name": "Champigny-sur-Marne",
+      "visits": 1
+    },
+    {
+      "country": "FR",
+      "name": "Paris",
       "visits": 1
     },
     {

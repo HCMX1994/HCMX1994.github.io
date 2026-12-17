@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-17T15:12:51.562+00:00",
+  "captured_at": "2026-12-17T20:38:49.053+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 41,
+  "current_month_visitors": 42,
   "totals": {
-    "visits": 720,
-    "pageviews": 982
+    "visits": 722,
+    "pageviews": 984
   },
   "countries": [
     {
@@ -50,12 +50,12 @@
       "visits": 4
     },
     {
-      "code": "IE",
+      "code": "FR",
       "visits": 4
     },
     {
-      "code": "FR",
-      "visits": 3
+      "code": "IE",
+      "visits": 4
     },
     {
       "code": "MX",
@@ -78,6 +78,10 @@
       "visits": 2
     },
     {
+      "code": "CA",
+      "visits": 2
+    },
+    {
       "code": "CH",
       "visits": 2
     },
@@ -95,10 +99,6 @@
     },
     {
       "code": "AU",
-      "visits": 1
-    },
-    {
-      "code": "CA",
       "visits": 1
     },
     {
@@ -276,6 +276,11 @@
       "visits": 2
     },
     {
+      "country": "FR",
+      "name": "Paris",
+      "visits": 2
+    },
+    {
       "country": "GB",
       "name": "Brenchley",
       "visits": 2
@@ -436,6 +441,11 @@
       "visits": 1
     },
     {
+      "country": "CA",
+      "name": "Vancouver",
+      "visits": 1
+    },
+    {
       "country": "CH",
       "name": "Bern",
       "visits": 1
@@ -473,11 +483,6 @@
     {
       "country": "FR",
       "name": "Champigny-sur-Marne",
-      "visits": 1
-    },
-    {
-      "country": "FR",
-      "name": "Paris",
       "visits": 1
     },
     {

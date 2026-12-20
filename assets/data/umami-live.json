@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-19T23:12:04.822+00:00",
+  "captured_at": "2026-12-20T05:20:21.71+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 43,
+  "current_month_visitors": 44,
   "totals": {
-    "visits": 724,
-    "pageviews": 986
+    "visits": 725,
+    "pageviews": 987
   },
   "countries": [
     {
@@ -86,6 +86,10 @@
       "visits": 2
     },
     {
+      "code": "DE",
+      "visits": 2
+    },
+    {
       "code": "ES",
       "visits": 2
     },
@@ -103,10 +107,6 @@
     },
     {
       "code": "CL",
-      "visits": 1
-    },
-    {
-      "code": "DE",
       "visits": 1
     },
     {
@@ -458,6 +458,11 @@
     {
       "country": "CL",
       "name": "Valparaíso",
+      "visits": 1
+    },
+    {
+      "country": "DE",
+      "name": "Frankfurt am Main",
       "visits": 1
     },
     {

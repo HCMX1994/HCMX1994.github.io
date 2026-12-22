@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-22T11:49:22.57+00:00",
+  "captured_at": "2026-12-22T19:28:42.161+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 48,
+  "current_month_visitors": 49,
   "totals": {
-    "visits": 729,
-    "pageviews": 991
+    "visits": 730,
+    "pageviews": 992
   },
   "countries": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "code": "US",
-      "visits": 81
+      "visits": 82
     },
     {
       "code": "HK",
@@ -241,6 +241,11 @@
       "visits": 4
     },
     {
+      "country": "US",
+      "name": "San Jose",
+      "visits": 4
+    },
+    {
       "country": "GB",
       "name": "Lancaster",
       "visits": 3
@@ -253,11 +258,6 @@
     {
       "country": "US",
       "name": "Fort Worth",
-      "visits": 3
-    },
-    {
-      "country": "US",
-      "name": "San Jose",
       "visits": 3
     },
     {

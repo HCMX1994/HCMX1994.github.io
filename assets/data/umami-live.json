@@ -3,14 +3,14 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-23T11:39:21.329+00:00",
+  "captured_at": "2026-12-23T19:09:50.486+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 55,
+  "current_month_visitors": 56,
   "totals": {
-    "visits": 739,
-    "pageviews": 1004
+    "visits": 740,
+    "pageviews": 1006
   },
   "countries": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "code": "SA",
-      "visits": 12
+      "visits": 13
     },
     {
       "code": "VN",
@@ -223,7 +223,7 @@
     {
       "country": "SA",
       "name": "Thuwal",
-      "visits": 5
+      "visits": 6
     },
     {
       "country": "IE",

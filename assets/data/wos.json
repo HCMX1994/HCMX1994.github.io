@@ -1,8 +1,8 @@
 {
   "researcher_id": "GLN-3431-2022",
-  "verified_peer_reviews": 234,
-  "checked_at": "2026-12-09T13:53:45Z",
+  "verified_peer_reviews": 236,
+  "checked_at": "2026-12-23T01:54:39Z",
   "source": "https://www.webofscience.com/wos/author/record/GLN-3431-2022",
-  "method": "public-profile-browser",
-  "verified_editor_records": 2
+  "method": "public-profile-manual-check",
+  "verified_editor_records": 3
 }

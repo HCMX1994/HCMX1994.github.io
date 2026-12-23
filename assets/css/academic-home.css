@@ -743,6 +743,7 @@ body.collegiate-site #main :where(h1,h2,h3,h4){
   font-weight:400;
   letter-spacing:-.025em;
 }
+body.collegiate-site #main .experience-columns .institution{font-weight:700}
 body.collegiate-site #main :where(h1){
   font-size:var(--type-name);
   line-height:1.1;

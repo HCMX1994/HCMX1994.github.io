@@ -3,16 +3,14 @@ from html import escape
 from lxml import html
 
 NAV = {
-    'journey': 'Journey', 'research': 'Research', 'publications': 'Papers',
+    'journey': 'Journey', 'about': 'About', 'research': 'Research', 'publications': 'Papers',
     'teaching': 'Teaching', 'service': 'Service', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
 RELATED = {
     'journey': [('/#experience', 'Full history')],
-    'about': [('/#experience', 'Full history')],
     'research': [('/#projects', 'Projects')],
-    'teaching': [('/teaching/', 'Teaching history')],
     'news': [('/year-archive/', 'News archive')],
 }
 
@@ -67,7 +65,6 @@ class Sidebar:
 <div class="roles" id="roles">{self.roles}</div>
 <button type="button" class="role-toggle" aria-controls="roles" aria-expanded="false">All roles</button>
 <nav class="rail-links" aria-label="Profile links">
-<a href="/#about">About me <span aria-hidden="true">→</span></a>
 <a class="connect" href="/#contact">Get in touch <span aria-hidden="true">→</span></a>
 </nav>
 </div></aside>
@@ -142,7 +139,7 @@ class Sidebar:
         contact = after_heading(get('contact').find('div[@class="contact-copy"]'))
         panes = [
             panel('journey', 'journey', 'Academic journey', self.journey()),
-            panel('about', 'journey', 'About', markup(get('about')[1]),
+            panel('about', 'about', 'About', markup(get('about')[1]),
                   txt(self.index.find('.//div[@class="hero-intro"]/p'))),
             panel('experience', 'journey', 'Experience &amp; education', markup(get('experience')[1])),
             panel('research', 'research', 'Research', self.research()),

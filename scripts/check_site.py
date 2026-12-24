@@ -84,6 +84,7 @@ def main():
                 failures.append(f'Broken internal link: {entry["url"]} -> {href}')
             elif full.fragment and dest in pages and unquote(full.fragment) not in pages[dest].ids:
                 failures.append(f'Missing section: {entry["url"]} -> {href}')
+    homepage = pages[(OUT / "index.html").resolve()]
     for collection, items in manifest['collections'].items():
         sources = {p.relative_to(ROOT).as_posix() for p in (ROOT / ('_' + collection)).glob('*.md')}
         migrated = {i['source'] for i in items}
@@ -92,6 +93,8 @@ def main():
         for item in items:
             if not target_file(item['url']).is_file():
                 failures.append(f'Unbuilt record: {item["source"]}')
+            if collection == 'teaching' and homepage.links.count(item['url']) != 1:
+                failures.append(f'Expected one homepage link to teaching record: {item["url"]}')
     if failures:
         raise SystemExit('\n'.join(failures))
     print(f'PASS: {len(manifest["pages"])} pages, {checked} internal links/assets, all selected collections built, no old-site links or standalone publication records.')

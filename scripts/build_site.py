@@ -39,7 +39,7 @@ HOME_DESCRIPTION = ('Xuekang Liu, Lecturer (Assistant Professor) at Lancaster Un
                     'Research in antennas, reconfigurable circuits, metasurfaces and sub-THz communications.')
 COLLECTIONS = {'posts': ('News & milestones', '/year-archive/'),
                'portfolio': ('Research', '/#research'),
-               'teaching': ('Teaching', '/teaching/')}
+               'teaching': ('Teaching', '/#teaching')}
 
 def escape(value):
     return html.escape(str(value), quote=True)
@@ -275,19 +275,10 @@ def main():
                     content += f'<div class="archive-year" id="year-{year}"><h2>{year}</h2>'
                 content += f'<article class="archive-entry"><p class="entry-meta">{escape(date_label(item["date"]))}</p><h3><a href="{item["url"]}">{escape(item["title"])} →</a></h3><p>{escape(plain_excerpt(item))}</p></article>'
             content += '</div>'
-        elif collection == 'portfolio':
-            # Individual prototypes keep their URLs. The former listing redirects below.
-            continue
-        else:
-            description = 'Teaching at Lancaster University in 2026–27, with earlier teaching experience at the University of Kent.'
-            content = page_head(label, 'Teaching experience', description)
-            for item in items:
-                meta = date_label(item.get('date')) + (' · ' + str(item['venue']) if item.get('venue') else '')
-                content += f'<article class="archive-entry"><p class="entry-meta">{escape(meta)}</p><h2><a href="{item["url"]}">{escape(item["title"])}</a></h2><p>{escape(plain_excerpt(item))}</p></article>'
-        save(listing, label, content)
+            save(listing, label, content)
 
     # Keep old About and news URLs, and send the former publication index to Scholar.
-    for alias, target in {'/about/':'/#about', '/about.html':'/#about', '/portfolio/':'/#research', '/news/':'/year-archive/', '/wordpress/blog-posts/':'/year-archive/', '/publications/':SCHOLAR_URL}.items():
+    for alias, target in {'/about/':'/#about', '/about.html':'/#about', '/portfolio/':'/#research', '/teaching/':'/#teaching', '/news/':'/year-archive/', '/wordpress/blog-posts/':'/year-archive/', '/publications/':SCHOLAR_URL}.items():
         write_route(alias, '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + escape(target) + '"><title>Page moved</title></head><body><a href="' + escape(target) + '">Continue to the page</a></body></html>')
 
     # Replace sample CV content with the owner's actual site profile.

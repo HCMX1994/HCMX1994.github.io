@@ -32,7 +32,8 @@
     }
   });
   matchMedia('(max-width:599px)').addEventListener('change', closeMore);
-  addEventListener('pageshow', closeMore);
+  // The menu can already be in use while the portrait is loading.
+  addEventListener('pageshow', event => { if (event.persisted) closeMore(); });
 
   const panels = document.querySelectorAll('main > .pane');
   if (!panels.length) return;

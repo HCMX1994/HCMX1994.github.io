@@ -17,8 +17,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME_CSS = ROOT / 'assets/css/academic-home.css'
-HOME_CSS_NAME = f'academic-home.{hashlib.sha256(HOME_CSS.read_bytes()).hexdigest()[:12]}.css'
+HOME_CSS = ROOT / 'assets/css/sidebar.css'
+HOME_CSS_NAME = f'sidebar.{hashlib.sha256(HOME_CSS.read_bytes()).hexdigest()[:12]}.css'
+SIDEBAR_JS = ROOT / 'assets/js/sidebar.js'
+SIDEBAR_JS_NAME = f'sidebar.{hashlib.sha256(SIDEBAR_JS.read_bytes()).hexdigest()[:12]}.js'
 STATS_JS = ROOT / 'assets/js/profile-stats.js'
 STATS_JS_NAME = f'profile-stats.{hashlib.sha256(STATS_JS.read_bytes()).hexdigest()[:12]}.js'
 VISITOR_JS = ROOT / 'assets/js/visitor-map.js'
@@ -26,6 +28,7 @@ VISITOR_JS_NAME = f'visitor-map.{hashlib.sha256(VISITOR_JS.read_bytes()).hexdige
 sys.path.insert(0, str(ROOT / '.build-deps'))
 import markdown
 import yaml
+from sidebar_layout import Sidebar
 
 OUT = ROOT / '_site'
 ORIGIN = 'https://hcmx1994.github.io'
@@ -35,7 +38,7 @@ LOCAL_PREVIEW_FILES = ('files/layout-preview-20260930.html', 'files/typography-p
 HOME_DESCRIPTION = ('Xuekang Liu, Lecturer (Assistant Professor) at Lancaster University. '
                     'Research in antennas, reconfigurable circuits, metasurfaces and sub-THz communications.')
 COLLECTIONS = {'posts': ('News & milestones', '/year-archive/'),
-               'portfolio': ('Research portfolio', '/portfolio/'),
+               'portfolio': ('Research', '/#research'),
                'teaching': ('Teaching', '/teaching/')}
 
 def escape(value):
@@ -107,8 +110,10 @@ def render_layout(content, title, route, description=''):
     layout = layout.replace("{{ page.url | absolute_url }}", ORIGIN + route)
     layout = re.sub(r"{{ '([^']+)' \| relative_url }}", r'\1', layout)
     # A new stylesheet filename prevents returning visitors from using stale CSS.
-    layout = layout.replace('href="/assets/css/academic-home.css"',
+    layout = layout.replace('href="/assets/css/sidebar.css"',
                             f'href="/assets/css/{HOME_CSS_NAME}"')
+    layout = layout.replace('src="/assets/js/sidebar.js"',
+                            f'src="/assets/js/{SIDEBAR_JS_NAME}"')
     layout = layout.replace('src="/assets/js/profile-stats.js"',
                             f'src="/assets/js/{STATS_JS_NAME}"')
     layout = layout.replace('src="/assets/js/visitor-map.js"',
@@ -204,6 +209,7 @@ def main():
     (OUT / 'assets/js').mkdir(parents=True, exist_ok=True)
     shutil.copy2(STATS_JS, OUT / 'assets/js' / STATS_JS_NAME)
     shutil.copy2(VISITOR_JS, OUT / 'assets/js' / VISITOR_JS_NAME)
+    shutil.copy2(SIDEBAR_JS, OUT / 'assets/js' / SIDEBAR_JS_NAME)
     # The demonstration runs only in the loopback preview. Remove older outputs.
     for file in (OUT / 'assets/js').glob('bd-ris-*.js'):
         if not file.resolve().is_relative_to(OUT.resolve()):
@@ -216,16 +222,11 @@ def main():
     from visitor_panel import render_panel
     from visitor_live import load_data
     visitor_data = load_data()
-    home = home.replace('<!-- UMAMI_VISITOR_PANEL -->', render_panel(archive_data, data=visitor_data))
-    header = re.search(r'<header\b.*?</header>', home, re.S)[0]
-    header = header.replace('href="#', 'href="/#')
-    footer = re.search(r'<footer\b.*?</footer>', home, re.S)[0]
-    # Homepage statistics share the contact block; article pages keep their footer.
-    home = home.replace(footer, re.sub(r'<section id="visitors".*?</section>', '', footer, flags=re.S))
-    home = home.replace('<!-- UMAMI_CONTACT_PANEL -->', render_panel(archive_data, compact=True, data=visitor_data))
+    visitors = render_panel(archive_data, compact=True, data=visitor_data)
+    sidebar = Sidebar(home)
     pages = []
-    def save(route, title, inner, description='', bare=False):
-        content = inner if bare else header + '<main id="main" class="content-main">' + inner + '</main>' + footer
+    def save(route, title, inner, description=''):
+        content = inner if route == '/' else sidebar.article(route, inner)
         write_route(route, render_layout(content, title, route, description))
         pages.append({'url': route, 'title': title})
 
@@ -239,7 +240,7 @@ def main():
             items.sort(key=lambda i: str(i.get('date', '')), reverse=True)
         all_items[collection] = items
 
-    save('/', 'Xuekang Liu — Lancaster University', home, HOME_DESCRIPTION, bare=True)
+    save('/', 'Xuekang Liu — Lancaster University', sidebar.home(visitors), HOME_DESCRIPTION)
 
     for collection, items in all_items.items():
         label, listing = COLLECTIONS[collection]
@@ -260,7 +261,6 @@ def main():
                 actions.append(f'<a class="text-link" href="{escape(paper)}">Read paper ↗</a>')
             content = intro + ('<div class="entry-actions">' + ''.join(actions) + '</div>' if actions else '')
             content += '<article class="article-body">' + render_markdown(item) + '</article>'
-            content += f'<div class="entry-bottom"><a class="text-link" href="{listing}">← Back to {label.lower()}</a></div>'
             save(item['url'], item['title'], content, plain_excerpt(item))
 
         if collection == 'posts':
@@ -273,25 +273,21 @@ def main():
                         content += '</div>'
                     year = next_year
                     content += f'<div class="archive-year" id="year-{year}"><h2>{year}</h2>'
-                content += f'<article class="archive-entry"><p class="entry-meta">{escape(date_label(item["date"]))}</p><h3><a href="{item["url"]}">{escape(item["title"])} →</a></h3><p>{escape(plain_excerpt(item))}</p><a class="text-link" href="{item["url"]}">Read update →</a></article>'
+                content += f'<article class="archive-entry"><p class="entry-meta">{escape(date_label(item["date"]))}</p><h3><a href="{item["url"]}">{escape(item["title"])} →</a></h3><p>{escape(plain_excerpt(item))}</p></article>'
             content += '</div>'
         elif collection == 'portfolio':
-            content = page_head(label, 'Design & experimentation', 'A gallery of antenna arrays, transmitarrays and fabricated research prototypes.') + '<div class="portfolio-grid">'
-            for item in items:
-                image = re.search(r'<img[^>]*src=[\"\']([^\"\']+)', item['body'])
-                photo = f'<img src="{escape(image[1])}" alt="{escape(item["title"])}" loading="lazy">' if image else ''
-                content += f'<article class="portfolio-card"><a href="{item["url"]}"><div class="portfolio-photo">{photo}</div><h2>{escape(item["title"])} <span aria-hidden="true">→</span></h2></a></article>'
-            content += '</div>'
+            # Individual prototypes keep their URLs. The former listing redirects below.
+            continue
         else:
             description = 'Teaching at Lancaster University in 2026–27, with earlier teaching experience at the University of Kent.'
             content = page_head(label, 'Teaching experience', description)
             for item in items:
                 meta = date_label(item.get('date')) + (' · ' + str(item['venue']) if item.get('venue') else '')
-                content += f'<article class="archive-entry"><p class="entry-meta">{escape(meta)}</p><h2><a href="{item["url"]}">{escape(item["title"])}</a></h2><p>{escape(plain_excerpt(item))}</p><a class="text-link" href="{item["url"]}">Read course details</a></article>'
+                content += f'<article class="archive-entry"><p class="entry-meta">{escape(meta)}</p><h2><a href="{item["url"]}">{escape(item["title"])}</a></h2><p>{escape(plain_excerpt(item))}</p></article>'
         save(listing, label, content)
 
     # Keep old About and news URLs, and send the former publication index to Scholar.
-    for alias, target in {'/about/':'/', '/about.html':'/', '/news/':'/year-archive/', '/wordpress/blog-posts/':'/year-archive/', '/publications/':SCHOLAR_URL}.items():
+    for alias, target in {'/about/':'/#about', '/about.html':'/#about', '/portfolio/':'/#research', '/news/':'/year-archive/', '/wordpress/blog-posts/':'/year-archive/', '/publications/':SCHOLAR_URL}.items():
         write_route(alias, '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + escape(target) + '"><title>Page moved</title></head><body><a href="' + escape(target) + '">Continue to the page</a></body></html>')
 
     # Replace sample CV content with the owner's actual site profile.
@@ -299,7 +295,8 @@ def main():
     save('/cv/', 'Academic profile', page_head('Academic profile', 'Xuekang Liu', 'Lecturer (Assistant Professor) in Electronics and Communication Engineering, Lancaster University.') + experience)
     sitemap_body = page_head('Sitemap', 'Explore the website') + '<ul class="sitemap-list">' + ''.join(f'<li><a href="{p["url"]}">{escape(p["title"])}</a></li>' for p in pages) + '</ul>'
     save('/sitemap/', 'Sitemap', sitemap_body)
-    write_route('/404.html', render_layout(header + '<main id="main" class="content-main">' + page_head('Page not found', '404', 'The page may have moved. Explore the news, publications or portfolio using the navigation above.') + '<a class="button button-primary" href="/">Back to home</a></main>' + footer, 'Page not found', '/404.html'))
+    missing = page_head('Page not found', '404', 'The page may have moved. Use the navigation above to explore the site.')
+    write_route('/404.html', render_layout(sidebar.article('/404.html', missing), 'Page not found', '/404.html'))
     (OUT / '.nojekyll').write_text('', encoding='utf-8')
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + escape(ORIGIN+p['url']) + '</loc></url>' for p in pages) + '</urlset>', encoding='utf-8')
     (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + ORIGIN + '/sitemap.xml\n', encoding='utf-8')

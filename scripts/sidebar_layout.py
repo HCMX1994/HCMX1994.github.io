@@ -9,9 +9,8 @@ NAV = {
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
 RELATED = {
-    'journey': [('/#about', 'About me'), ('/#experience', 'Full history')],
+    'journey': [('/#experience', 'Full history')],
     'about': [('/#experience', 'Full history')],
-    'experience': [('/#about', 'About me')],
     'research': [('/#projects', 'Projects')],
     'teaching': [('/teaching/', 'Teaching history')],
     'news': [('/year-archive/', 'News archive')],
@@ -67,7 +66,10 @@ class Sidebar:
 <div class="name" id="hero-title"><span>{self.name}</span><p>{self.credentials}</p></div>
 <div class="roles" id="roles">{self.roles}</div>
 <button type="button" class="role-toggle" aria-controls="roles" aria-expanded="false">All roles</button>
+<nav class="rail-links" aria-label="Profile links">
+<a href="/#about">About me <span aria-hidden="true">→</span></a>
 <a class="connect" href="/#contact">Get in touch <span aria-hidden="true">→</span></a>
+</nav>
 </div></aside>
 <div class="body-pane"><header class="nav"><nav aria-label="Main navigation">{nav}</nav></header>
 <main id="main" tabindex="-1">{main}</main>
@@ -83,7 +85,8 @@ class Sidebar:
             [self.byid('kent-phd')],
             [self.byid('xidian-masters'), jobs[-1]],
         ]
-        desc = ['Lecturer (Assistant Professor)', 'Honorary Research Fellow · Former&nbsp;postdoc',
+        desc = ['Lecturer (Assistant Professor)',
+                'Honorary Research Fellow <span class="prior-role"><span aria-hidden="true">· </span>Former&nbsp;postdoc</span>',
                 'PhD in Engineering', 'Master’s &amp; BEng']
         schools = self.byid('academic-journey').findall('.//li')
         for i, (li, records, summary) in enumerate(zip(schools, entries, desc, strict=True)):
@@ -96,11 +99,12 @@ class Sidebar:
                                  if p.get('class') not in ('small-label', 'supervisor-credentials'))
                 details.append(f'<article><time>{escape(entry[0].text.strip())}</time>{detail}</article>')
             rows.append(f"""<details class="university" id="school-{i}">
-<summary><span class="crest">{logo}</span>
+<summary class="school-card">
 <span class="org"><time>{date}</time><strong>{title}</strong><span>{summary}</span></span>
-<span class="cross" aria-hidden="true"></span></summary>
+<span class="crest" aria-hidden="true">{logo}</span>
+<span class="school-more" aria-hidden="true"></span></summary>
 <div class="info">{''.join(details)}</div></details>""")
-        return '<div id="academic-journey">' + ''.join(rows) + '</div>'
+        return '<div id="academic-journey" role="group" aria-label="Appointments and education">' + ''.join(rows) + '</div>'
 
     def research(self):
         topics = [
@@ -132,7 +136,7 @@ class Sidebar:
         service = self.index.find('.//section[@class="section recognition-section"]')
         contact = after_heading(get('contact').find('div[@class="contact-copy"]'))
         panes = [
-            panel('journey', 'journey', 'Academic journey', self.journey(), 'Appointments &amp; education'),
+            panel('journey', 'journey', 'Academic journey', self.journey()),
             panel('about', 'journey', 'About', markup(get('about')[1]),
                   txt(self.index.find('.//div[@class="hero-intro"]/p'))),
             panel('experience', 'journey', 'Experience &amp; education', markup(get('experience')[1])),

@@ -19,16 +19,64 @@
   }));
   const title = document.title;
 
+  // Keep native disclosures as the fallback. Dialogs let the grid stay in place.
+  const schools = new Map();
+  if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    document.querySelectorAll('details.university').forEach(record => {
+      const card = document.createElement('div');
+      card.id = record.id;
+      card.className = record.className;
+      const summary = record.querySelector('summary');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = summary.className;
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.append(...summary.children);
+
+      const dialog = document.createElement('dialog');
+      dialog.className = 'school-dialog';
+      const content = record.querySelector('.info');
+      const header = document.createElement('header');
+      const heading = document.createElement('h2');
+      heading.id = card.id + '-title';
+      heading.textContent = button.querySelector('strong').textContent;
+      dialog.setAttribute('aria-labelledby', heading.id);
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'school-close';
+      close.setAttribute('aria-label', 'Close');
+      header.append(heading, close);
+      content.prepend(header);
+      dialog.append(content);
+      card.append(button, dialog);
+      record.replaceWith(card);
+      schools.set(card.id, dialog);
+      button.addEventListener('click', () => dialog.showModal());
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        if (location.hash === '#' + card.id) history.replaceState(history.state, '', '#journey');
+      });
+    });
+  }
+
   function show() {
     let fragment = location.hash.slice(1);
     try { fragment = decodeURIComponent(fragment); } catch { fragment = ''; }
     const requested = document.getElementById(aliases.get(fragment) || fragment);
+    const school = schools.get(fragment);
+    for (const dialog of schools.values()) {
+      if (dialog.open && dialog !== school) dialog.close();
+    }
     const current = requested?.closest('.pane') || document.getElementById('journey');
     panels.forEach(panel => { panel.hidden = panel !== current; });
     const section = current.dataset.section;
     document.body.dataset.section = section;
-    document.querySelectorAll('[data-nav], .connect').forEach(link => {
-      if ((link.dataset.nav || 'contact') === section) link.setAttribute('aria-current', 'page');
+    document.querySelectorAll('[data-nav], .rail-links a').forEach(link => {
+      const active = link.dataset.nav ? link.dataset.nav === section : link.hash === '#' + current.id;
+      if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
     document.title = current.id === 'journey' ? title : current.dataset.title + ' | Xuekang Liu';
@@ -41,7 +89,10 @@
       }
     }
     requestAnimationFrame(() => {
-      if (nested && !requested.matches('h1,h2,#recognition-title')) {
+      if (school) {
+        requested.querySelector('button').focus({preventScroll:true});
+        school.showModal();
+      } else if (nested && !requested.matches('h1,h2,#recognition-title')) {
         requested.scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         const stacked = getComputedStyle(rail).position === 'static';

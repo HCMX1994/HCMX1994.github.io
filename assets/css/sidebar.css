@@ -123,11 +123,16 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .org time{font-size:var(--small);font-weight:530;line-height:1.4;color:var(--teal);margin-bottom:.14em}
 .org strong{font-size:clamp(18px,5.45cqi,1.56rem);letter-spacing:-.03em;font-weight:600;color:var(--ink);line-height:1.25;text-wrap:balance}
 .org>span{font-size:clamp(14px,3.55cqi,.96rem);line-height:1.4;color:var(--secondary);font-weight:420}
-.prior-role{white-space:nowrap}
-@container school (max-width:23rem){
+.prior-role,.prior-date{white-space:nowrap}
+@container school (max-width:24.5rem){
   .prior-role{display:block}
   .prior-role>span{display:none}
   .org>span{min-height:2.8em}
+}
+@container school (max-width:21.5rem){
+  .prior-date{display:block}
+  .prior-date>span{display:none}
+  #school-0 .org time,#school-1 .org time{min-height:2.8em}
 }
 @container school (max-width:260px){
   .school-card{--pad:clamp(11px,6.7cqi,16px);--mark:clamp(27px,18cqi,40px);gap:1.15rem 4px}
@@ -323,7 +328,11 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .publication,.awards article{grid-template-columns:14% minmax(0,1fr);gap:12px}
  .topic{grid-template-columns:27% 1fr}
 }
+@media(min-width:721px) and (orientation:landscape) and (max-height:680px){
+ #academic-journey .school-card{--mark:clamp(32px,14.5cqi,6.5svh);padding-block:clamp(11px,2svh,var(--pad));row-gap:max(10px,2svh)}
+}
 @media(min-width:721px) and (orientation:landscape) and (max-height:650px){
+ :root{--foot:1rem}
  .rail{padding-block:1.4rem;gap:.9rem;justify-content:space-between}
  .portrait img{max-height:29svh;object-position:49% 15%;transform:scale(1.14)}
  .roles{gap:.8rem}

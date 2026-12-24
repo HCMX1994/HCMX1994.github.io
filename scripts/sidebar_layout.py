@@ -85,13 +85,18 @@ class Sidebar:
             [self.byid('kent-phd')],
             [self.byid('xidian-masters'), jobs[-1]],
         ]
-        desc = ['Lecturer (Assistant Professor)',
-                'Honorary Research Fellow <span class="prior-role"><span aria-hidden="true">· </span>Former&nbsp;postdoc</span>',
+        prior_role = ' <span class="prior-role"><span aria-hidden="true">· </span>Former&nbsp;postdoc</span>'
+        desc = ['Lecturer (Assistant Professor)' + prior_role,
+                'Honorary Research Fellow' + prior_role,
                 'PhD in Engineering', 'Master’s &amp; BEng']
         schools = self.byid('academic-journey').findall('.//li')
         for i, (li, records, summary) in enumerate(zip(schools, entries, desc, strict=True)):
             title = txt(li.find('a/strong'))
             date = txt(li.find('a/span[@class="overview-date"]'))
+            if records[0].get('id') == 'lancaster-lecturer':
+                # The Lancaster appointments are separated by a year at Imperial.
+                previous = escape(records[1][0].text.strip().replace('June ', 'Jun '))
+                date += f' <span class="prior-date"><span aria-hidden="true">· </span>{previous}</span>'
             logo = markup(li.find('a/span/img'))
             details = []
             for entry in records:

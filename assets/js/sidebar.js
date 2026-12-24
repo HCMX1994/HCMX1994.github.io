@@ -8,6 +8,32 @@
     roleButton.textContent = open ? 'Less' : 'All roles';
   });
 
+  // Use the same links on section and article pages. Without JS all stay visible.
+  const more = document.querySelector('.nav-more');
+  const links = document.getElementById('more-links');
+  const closeMore = () => {
+    if (more.getAttribute('aria-expanded') === 'true') more.setAttribute('aria-expanded', 'false');
+  };
+  more.hidden = false;
+  more.addEventListener('click', () => {
+    const open = more.getAttribute('aria-expanded') === 'true';
+    more.setAttribute('aria-expanded', String(!open));
+  });
+  document.addEventListener('click', event => {
+    if (event.target !== more) closeMore();
+  });
+  document.addEventListener('focusin', event => {
+    if (event.target !== more && !links.contains(event.target)) closeMore();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && more.getAttribute('aria-expanded') === 'true') {
+      closeMore();
+      more.focus({preventScroll:true});
+    }
+  });
+  matchMedia('(max-width:599px)').addEventListener('change', closeMore);
+  addEventListener('pageshow', closeMore);
+
   const panels = document.querySelectorAll('main > .pane');
   if (!panels.length) return;
   const aliases = new Map(Object.entries({
@@ -63,6 +89,7 @@
   }
 
   function show() {
+    closeMore();
     let fragment = location.hash.slice(1);
     try { fragment = decodeURIComponent(fragment); } catch { fragment = ''; }
     const requested = document.getElementById(aliases.get(fragment) || fragment);

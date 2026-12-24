@@ -1,4 +1,5 @@
 """Render the sidebar from the same profile, collections and metrics as the main build."""
+from calendar import month_name
 from html import escape
 from lxml import html
 
@@ -56,15 +57,18 @@ class Sidebar:
     def shell(self, main, key):
         def active(name):
             return ' aria-current="page"' if name == key else ''
-        nav = ''.join(f'<a href="/#{name}" data-nav="{name}"{active(name)}>{label}</a>'
-                      for name, label in NAV.items())
+        links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{label}</a>'
+                 for name, label in NAV.items()]
+        nav = (''.join(links[:4])
+               + '<button class="nav-more" type="button" aria-controls="more-links" aria-expanded="false" hidden>More</button>'
+               + '<div class="more-links" id="more-links">' + ''.join(links[4:]) + '</div>')
         return f"""<div class="shell">
 <aside class="identity" aria-label="Profile"><div class="rail">
 <div class="portrait"><img src="/images/xuekang-liu-airport.jpg" fetchpriority="high" width="5273" height="3515" alt="{self.name}"></div>
 <div class="name" id="hero-title"><span>{self.name}</span><p>{self.credentials}</p></div>
 <div class="roles" id="roles">{self.roles}</div>
-<button type="button" class="role-toggle" aria-controls="roles" aria-expanded="false">All roles</button>
 <nav class="rail-links" aria-label="Profile links">
+<button type="button" class="role-toggle" aria-controls="roles" aria-expanded="false">All roles</button>
 <a class="connect" href="/#contact">Get in touch <span aria-hidden="true">→</span></a>
 </nav>
 </div></aside>
@@ -83,9 +87,11 @@ class Sidebar:
             [self.byid('xidian-masters'), jobs[-1]],
         ]
         prior_role = ' <span class="prior-role"><span aria-hidden="true">· </span>Former&nbsp;postdoc</span>'
-        desc = ['Lecturer (Assistant Professor)' + prior_role,
-                'Honorary Research Fellow' + prior_role,
-                'PhD in Engineering', 'Master’s &amp; BEng']
+        titles = [('Lecturer (Assistant Professor)', 'Former postdoc'),
+                  ('Honorary Research Fellow', 'Former postdoc'),
+                  ('PhD in Engineering',), ('Master’s', 'BEng')]
+        desc = [titles[0][0] + prior_role, titles[1][0] + prior_role,
+                titles[2][0], ' &amp; '.join(titles[3])]
         schools = self.byid('academic-journey').findall('.//li')
         for i, (li, records, summary) in enumerate(zip(schools, entries, desc, strict=True)):
             title = txt(li.find('a/strong'))
@@ -96,15 +102,25 @@ class Sidebar:
                 date += f' <span class="prior-date"><span aria-hidden="true">· </span>{previous}</span>'
             logo = markup(li.find('a/span/img'))
             details = []
-            for entry in records:
+            # On phone cards, put each role directly above its dates.
+            compact = []
+            for number, (entry, label) in enumerate(zip(records, titles[i], strict=True)):
+                period = entry[0].text.strip()
+                short = ' '.join(w[:3] if w in month_name else w for w in period.split())
+                # Give the two current appointments the same two-line rhythm.
+                role = escape(label)
+                if number == 0 and i in (0, 1):
+                    role = role.replace(' ', '<br>', 1)
+                compact.append(f'<span><span>{role}</span><time>{escape(short)}</time></span>')
                 detail = ''.join(markup(p) for p in entry.findall('./p')
                                  if p.get('class') not in ('small-label', 'supervisor-credentials'))
-                details.append(f'<article><time>{escape(entry[0].text.strip())}</time>{detail}</article>')
+                details.append(f'<article><time>{escape(period)}</time>{detail}</article>')
             rows.append(f"""<details class="university" id="school-{i}">
 <summary class="school-card">
 <span class="org"><time>{date}</time><strong>{title}</strong><span>{summary}</span></span>
 <span class="crest" aria-hidden="true">{logo}</span>
-<span class="school-more" aria-hidden="true"></span></summary>
+<span class="school-more" aria-hidden="true"></span>
+<span class="school-records">{''.join(compact)}</span></summary>
 <div class="info">{''.join(details)}</div></details>""")
         return '<div id="academic-journey" role="group" aria-label="Appointments and education">' + ''.join(rows) + '</div>'
 

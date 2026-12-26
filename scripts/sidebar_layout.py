@@ -6,7 +6,7 @@ from lxml import html
 
 NAV = {
     'about': 'About', 'research': 'Research', 'projects': 'Projects',
-    'teaching': 'Teaching', 'publications': 'Papers', 'service': 'Service & Awards', 'news': 'News',
+    'teaching': 'Teaching', 'publications': 'Publications', 'service': 'Service & Awards', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
@@ -119,7 +119,8 @@ class Sidebar:
             for entry, label in zip(records, labels, strict=True):
                 period = entry[0].text.strip()
                 short = ' '.join(w[:3] if w in month_name else w for w in period.split())
-                compact.append(f'<span><span>{escape(label)}</span><time>{escape(short)}</time></span>')
+                date_html = escape(short).replace('Present', '<span class="present">Present</span>')
+                compact.append(f'<span><span>{escape(label)}</span><time>{date_html}</time></span>')
                 detail = ''.join(markup(p) for p in entry.findall('./p')
                                  if p.get('class') not in ('small-label', 'supervisor-credentials'))
                 details.append(f'<article><time>{escape(period)}</time>{detail}</article>')
@@ -133,8 +134,8 @@ class Sidebar:
         return '<div id="academic-journey" role="group" aria-label="Appointments and education">' + ''.join(rows) + '</div>'
 
     def research(self):
-        titles = ['Reconfigurable circuits and surfaces', 'Antennas and arrays',
-                  'W-band and <span>sub-THz</span> systems']
+        titles = ['Reconfigurable Circuits and Surfaces', 'Antennas and Arrays',
+                  'W-Band and <span>Sub-THz</span> Systems']
         articles = self.byid('research').findall('.//article[@class="research-card"]')
         cards = []
         for name, card in zip(titles, articles, strict=True):
@@ -155,7 +156,7 @@ class Sidebar:
             panel('research', 'research', 'Research', self.research()),
             panel('projects', 'projects', 'Research projects', after_heading(get('projects'))),
             panel('teaching', 'teaching', 'Teaching', after_heading(get('teaching'))),
-            panel('publications', 'publications', 'Selected papers', after_heading(pubs)),
+            panel('publications', 'publications', 'Selected publications', after_heading(pubs)),
             panel('service', 'service', escape(NAV['service']),
                   '<div id="recognition-title">' + after_heading(service) + '</div>'),
             panel('news', 'news', 'News', after_heading(get('news'))),

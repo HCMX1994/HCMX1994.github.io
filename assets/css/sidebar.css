@@ -382,8 +382,7 @@ main{
 .contact-email span{flex:none;transition:transform .2s}
 .contact-email:is(:hover,:focus-visible){background:#f0f8f6;border-color:#8fb6b0;text-decoration:none}
 .contact-email:is(:hover,:focus-visible) span{transform:translate(2px,-2px)}
-.contact-links{display:flex;flex-wrap:wrap;gap:12px 24px;padding:20px 0;color:var(--teal);font-weight:580}
-#visitors{border-top:1px solid var(--line);padding-top:clamp(22px,2.3vw,36px);scroll-margin-top:8px}
+#visitors{border-top:1px solid var(--line);margin-top:var(--card-pad);padding-top:var(--card-pad);scroll-margin-top:8px}
 .visitor-card-heading{gap:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .visitor-card-heading span{font-size:var(--small)}
 .visitor-compact-stats>div>span{font-size:var(--small)}
@@ -623,7 +622,6 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .review-metric-link{font-size:var(--compact);line-height:1.4}
  .appointment-heading{display:block}
  .appointment-location{display:block;margin-top:4px}
- .contact-links{display:grid;grid-template-columns:1fr 1fr;gap:15px}
  .timeline-item{padding-left:19px}
  #visitors table{font-size:var(--compact)}
 }

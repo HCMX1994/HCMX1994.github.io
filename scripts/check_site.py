@@ -59,15 +59,29 @@ def main():
     # A visitor must see all Scholar numbers and their timestamp before JS runs.
     from lxml import html
     home = html.parse(str(OUT / 'index.html'))
-    from visitor_live import PUBLIC_ORIGIN, SITE
-    trackers = home.xpath('//script[@data-website-id]')
-    if (len(trackers) != 1 or trackers[0].get('src') or
-            trackers[0].get('data-host-url') != PUBLIC_ORIGIN or
-            trackers[0].get('data-website-id') != SITE or
-            trackers[0].get('data-domains') != 'hcmx1994.github.io' or
-            any(trackers[0].get(key) != 'true' for key in ('data-exclude-hash', 'data-exclude-search')) or
-            '/api/send' not in (trackers[0].text or '')):
-        failures.append('Expected one inline Umami tracker using the visitor map service')
+    from visitor_live import CLOUD, ENDPOINT, PUBLIC_ORIGIN, SITE
+    # Redirects and the archived report must not generate their own pageviews.
+    tracked = {target_file(entry['url']).resolve() for entry in manifest['pages']}
+    tracked.add((OUT / '404.html').resolve())
+    for path in pages:
+        trackers = html.parse(str(path)).xpath('//script[@data-website-id]')
+        if not trackers and path not in tracked:
+            continue
+        if (path not in tracked or len(trackers) != 1 or trackers[0].get('src') or
+                trackers[0].get('data-host-url') != PUBLIC_ORIGIN or
+                trackers[0].get('data-website-id') != SITE or
+                trackers[0].get('data-domains') != 'hcmx1994.github.io' or
+                any(trackers[0].get(key) != 'true' for key in ('data-exclude-hash', 'data-exclude-search')) or
+                '/api/send' not in (trackers[0].text or '')):
+            failures.append(f'Unexpected Umami tracker configuration: {path}')
+    visitor_data = json.loads(home.xpath('//*[@id="visitor-map-data"]')[0].text)
+    service = visitor_data['service']
+    baseline, live = service['baseline'], service['snapshot']
+    if (service['url'] != ENDPOINT or service['website_id'] != SITE or
+            live['website_id'] != SITE or baseline['website_id'] != CLOUD or
+            visitor_data['visits'] != baseline['totals']['visits'] + live['totals']['visits'] or
+            sum(row['visits'] for row in visitor_data['countries']) != visitor_data['visits']):
+        failures.append('Visitor map must use the tracker site and add the archive exactly once')
     if home.xpath('//a[@data-nav or @class="connect"][not(starts-with(@href, "#"))]'):
         failures.append('Homepage tabs must preserve query strings without reloading')
     snapshot = json.loads((OUT / 'assets/data/scholar.json').read_text(encoding='utf-8'))

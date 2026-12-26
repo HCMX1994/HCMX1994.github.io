@@ -9,7 +9,7 @@ from sync_umami import validate
 SITE = 'd8c1f3fa-cb3e-4753-9aba-a78aa9a99836'
 CLOUD = '3000b10a-b4af-481b-ac2b-a6a611908de4'
 # The tracker and the public map must read and write through the same service.
-PUBLIC_ORIGIN = 'https://homepage-umami.vercel.app'
+PUBLIC_ORIGIN = 'https://xuekangliu-stats.netlify.app'
 ENDPOINT = PUBLIC_ORIGIN + '/api/homepage-summary'
 ROOT = Path(__file__).resolve().parents[1]
 

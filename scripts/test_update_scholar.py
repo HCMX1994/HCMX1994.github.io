@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -19,6 +20,28 @@ class ScholarTests(unittest.TestCase):
 
     def test_all_time_column_and_thousands(self):
         self.assertEqual(updater.parse_metrics(self.table()), {'citations':1234,'h_index':12,'i10_index':13})
+
+    def test_snapshot_is_rendered_without_requests_and_with_london_time(self):
+        data = dict(author_id=updater.AUTHOR_ID, **updater.parse_metrics(self.table()),
+                    checked_at='2026-06-01T23:30:00Z', updated_at='2026-06-01')
+        with patch.object(updater, 'urlopen') as request:
+            panel = updater.render_metrics(data, datetime(2026, 6, 2, tzinfo=timezone.utc))
+            request.assert_not_called()
+        self.assertIn('data-scholar="citations">1,234</strong>', panel)
+        self.assertIn('data-scholar="h_index">12</strong>', panel)
+        self.assertIn('data-scholar="i10_index">13</strong>', panel)
+        self.assertIn('datetime="2026-06-01T23:30:00Z">2 Jun 2026, 00:30 BST', panel)
+        self.assertNotIn('Update pending', panel)
+        del data['checked_at']
+        old = updater.render_metrics(data, datetime(2026, 6, 9, tzinfo=timezone.utc))
+        self.assertIn('datetime="2026-06-01">1 Jun 2026</time> · Update pending', old)
+
+    def test_wrong_author_or_incomplete_snapshot_cannot_be_published(self):
+        data = dict(author_id=updater.AUTHOR_ID, **updater.parse_metrics(self.table()),
+                    updated_at='2026-01-01')
+        for change in [{'author_id': 'other'}, {'h_index': None}, {'checked_at': 'invalid'}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                updater.render_metrics({**data, **change})
 
     def test_challenge_and_partial_response_rejected(self):
         for html in ['<html>unusual traffic</html>', '<table id="gsc_rsb_st"><tr><td>Citations</td><td>1234</td></tr></table>', self.table('unknown')]:
@@ -50,6 +73,12 @@ class ScholarTests(unittest.TestCase):
             self.assertRegex(saved['checked_at'], r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')
             self.assertEqual(saved['updated_at'], saved['checked_at'][:10])
             self.assertFalse(output.with_suffix('.tmp').exists())
+            with patch.object(updater, 'OUTPUT', output), patch.object(updater, 'urlopen', side_effect=TimeoutError):
+                before = updater.render_metrics()
+                self.assertIn('data-scholar="citations">1,234</strong>', before)
+                self.assertIn(saved['checked_at'], before)
+                self.assertEqual(updater.main(), 1)
+                self.assertEqual(updater.render_metrics(), before)
 
     def api_result(self):
         return {

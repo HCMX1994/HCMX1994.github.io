@@ -114,8 +114,6 @@ def render_layout(content, title, route, description=''):
                             f'href="/assets/css/{HOME_CSS_NAME}"')
     layout = layout.replace('src="/assets/js/sidebar.js"',
                             f'src="/assets/js/{SIDEBAR_JS_NAME}"')
-    layout = layout.replace('src="/assets/js/profile-stats.js"',
-                            f'src="/assets/js/{STATS_JS_NAME}"')
     layout = layout.replace('src="/assets/js/visitor-map.js"',
                             f'src="/assets/js/{VISITOR_JS_NAME}"')
     if description:
@@ -207,6 +205,7 @@ def main():
                 shutil.copy2(file, target)
     shutil.copy2(HOME_CSS, OUT / 'assets/css' / HOME_CSS_NAME)
     (OUT / 'assets/js').mkdir(parents=True, exist_ok=True)
+    # Older cached pages still reference this script. New pages embed the snapshot.
     shutil.copy2(STATS_JS, OUT / 'assets/js' / STATS_JS_NAME)
     shutil.copy2(VISITOR_JS, OUT / 'assets/js' / VISITOR_JS_NAME)
     shutil.copy2(SIDEBAR_JS, OUT / 'assets/js' / SIDEBAR_JS_NAME)
@@ -217,7 +216,9 @@ def main():
         file.unlink()
 
     home = (ROOT / '_includes/academic-home.html').read_text(encoding='utf-8-sig')
+    from update_scholar import render_metrics
     from update_wos import render_panel as render_review_panel
+    home = home.replace('<!-- SCHOLAR_METRICS -->', render_metrics())
     home = home.replace('<!-- WOS_REVIEW_METRIC -->', render_review_panel())
     from visitor_panel import render_panel
     from visitor_live import load_data

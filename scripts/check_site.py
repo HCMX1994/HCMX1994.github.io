@@ -25,6 +25,10 @@ class Page(HTMLParser):
             self.links.append(attrs['href'])
         if tag == 'img':
             self.images.append(attrs)
+        if tag in ('source', 'img') and attrs.get('srcset'):
+            for candidate in attrs['srcset'].split(','):
+                if candidate.strip():
+                    self.links.append(candidate.split()[0])
         if tag in ['script', 'link']:
             if tag == 'link' and attrs.get('rel') == 'canonical':
                 return
@@ -52,6 +56,17 @@ def main():
         if '{{' in text or '{%' in text:
             failures.append(f'Unresolved template: {file}')
     checked = 0
+    # A visitor must see all Scholar numbers and their timestamp before JS runs.
+    from lxml import html
+    home = html.parse(str(OUT / 'index.html'))
+    snapshot = json.loads((OUT / 'assets/data/scholar.json').read_text(encoding='utf-8'))
+    for key in ('citations', 'h_index', 'i10_index'):
+        if home.xpath(f'//*[@id="publications"]//*[@data-scholar="{key}"]/text()') != [f'{snapshot[key]:,}']:
+            failures.append('Missing or stale inline Scholar metric: ' + key)
+    if home.xpath('//*[@id="scholar-status"]/time/@datetime') != [snapshot.get('checked_at') or snapshot['updated_at']]:
+        failures.append('Missing or stale Scholar verification date')
+    if home.xpath('//script[contains(@src, "profile-stats.")]'):
+        failures.append('Scholar metrics must not rely on an additional browser request')
     if (OUT / 'local').exists():
         failures.append('Local-only directory must not be included in public output')
     if any((OUT / 'assets/js').glob('bd-ris-*.js')):

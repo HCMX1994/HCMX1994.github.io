@@ -68,7 +68,13 @@ class Sidebar:
                + '<div class="more-links" id="more-links">' + ''.join(links[more_start:]) + '</div>')
         return f"""<div class="shell">
 <aside class="identity" aria-label="Profile"><div class="rail">
-<div class="portrait"><img src="/images/xuekang-liu-airport.jpg" fetchpriority="high" width="5273" height="3515" alt="{self.name}"></div>
+<picture class="portrait">
+  <source type="image/webp"
+          srcset="/images/xuekang-liu-480.webp 480w, /images/xuekang-liu-768.webp 768w,
+                  /images/xuekang-liu-1200.webp 1200w, /images/xuekang-liu-1680.webp 1680w"
+          sizes="(max-width: 599px) 46vw, (max-width: 759px) 235px, (orientation: portrait) 33vw, min(43vw, 84vh)">
+  <img src="/images/xuekang-liu-768.jpg" fetchpriority="high" width="768" height="512" alt="{self.name}">
+</picture>
 <div class="name" id="hero-title"><span>{self.name}</span><p>{self.credentials}</p></div>
 <div class="roles" id="roles">{self.roles}</div>
 <nav class="rail-links" aria-label="Profile links">

@@ -88,7 +88,7 @@ summary:hover{color:var(--teal)}
 summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 /* The four journey cards share the same logo band and text baselines. */
 #academic-journey{
-  --gap:clamp(12px,1rem,26px);margin-top:1.65rem;
+  --gap:clamp(12px,1rem,26px);margin-top:2.3rem;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);grid-auto-rows:1fr
 }
 .university{border:0;container:school / inline-size}
@@ -234,7 +234,7 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .teaching-school{container:teaching / inline-size}
 .teaching-school+.teaching-school{margin-top:clamp(2.25rem,5.5svh,3.25rem)}
 .teaching-school header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.24rem 1em}
-.teaching-school h3{font-size:1.55rem;letter-spacing:-.03em}
+.teaching-school h3{color:#006f80;font-size:1.55rem;letter-spacing:-.03em}
 .teaching-school header .small-label{font-size:.96rem;letter-spacing:0}
 .teaching-intro{margin:.5rem 0 1.15rem;max-width:78ch}
 .teaching-card{border-top:1px solid var(--line);padding:1rem 0 1.2rem;position:relative}
@@ -349,7 +349,7 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   #about .about-copy{max-width:none}
   #about .about-copy p{line-height:1.6;font-size:1rem}
   #about .about-copy p+p{margin-top:.78rem}
-  #academic-journey{margin-top:1.3rem;--gap:.8rem}
+  #academic-journey{margin-top:2.2rem;--gap:.8rem}
   .school-card{--mark:clamp(32px,min(10cqi,5svh),3.2rem);padding-block:.78rem;row-gap:.6rem}
   #about .after-content{margin-top:.32rem}
 }
@@ -380,7 +380,7 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  main:has(#about:not([hidden])){padding-block:.95rem .25rem}
  #about .about-copy p{line-height:1.48}
  #about .about-copy p+p{margin-top:.6rem}
- #academic-journey{margin-top:1rem;--gap:.7rem}
+ #academic-journey{margin-top:1.6rem;--gap:.7rem}
  .school-card{padding-block:.65rem;row-gap:.5rem}
  #about .after-content{margin-top:0}
 }
@@ -459,6 +459,8 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   .nav nav a{font-size:1rem}
   .shell{display:flex;flex-direction:column}
   .body-pane{flex:1}
+  main:has(#about:not([hidden])){padding-block:1rem .25rem}
+  #about .after-content{margin-top:.1rem}
   .school-card{--mark:clamp(42px,12cqi,3.5rem)}
 }
 /* On phones the two profile actions share the columns of the journey cards. */

@@ -7,7 +7,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
@@ -26,6 +26,34 @@ def validate_metrics(metrics):
     if metrics['h_index'] > metrics['citations'] or metrics['i10_index'] * 10 > metrics['citations']:
         raise ValueError('Inconsistent Scholar metrics')
     return metrics
+
+
+def render_metrics(snapshot=None, now=None):
+    """Embed the last verified snapshot in the page, independent of client requests."""
+    from update_wos import london_label
+
+    if snapshot is None:
+        snapshot = json.loads(OUTPUT.read_text(encoding='utf-8'))
+    if snapshot.get('author_id') != AUTHOR_ID:
+        raise ValueError('Unexpected Scholar author')
+    values = validate_metrics({k: snapshot.get(k) for k in METRIC_KEYS})
+    if 'checked_at' in snapshot:
+        checked = datetime.strptime(snapshot['checked_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        stamp = checked.strftime('%Y-%m-%dT%H:%M:%SZ')
+        label = london_label(checked)
+    else:
+        checked = datetime.strptime(snapshot['updated_at'], '%Y-%m-%d').replace(tzinfo=timezone.utc)
+        stamp = checked.date().isoformat()
+        label = f'{checked.day} {checked:%b %Y}'
+    stale = (now or datetime.now(timezone.utc)) - checked > timedelta(days=7)
+    pending = ' · Update pending' if stale else ''
+    fields = [('citations', 'Citations'), ('h_index', 'h-index'), ('i10_index', 'i10-index')]
+    metrics = ''.join(f'<div><strong data-scholar="{key}">{values[key]:,}</strong>'
+                      f'<span>{title}</span></div>' for key, title in fields)
+    return (f'<div class="scholar-metrics">{metrics}</div>'
+            f'<p id="scholar-status">Google Scholar · Last verified '
+            f'<time datetime="{stamp}">{label}</time>{pending}</p>')
+
 
 class MetricsParser(HTMLParser):
     def __init__(self):

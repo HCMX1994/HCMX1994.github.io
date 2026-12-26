@@ -369,18 +369,19 @@ main{
 .recognition-copy details li{padding-bottom:10px}
 .awards article>span{font-weight:600;color:var(--teal);padding-top:5px}
 .awards article p{font-size:var(--small)}
-.contact-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--card-gap)}
+.contact-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--card-gap);container-type:inline-size}
 .contact-email{
-  display:flex;flex-direction:column;align-items:start;gap:.45rem;padding:var(--card-pad);
-  color:var(--secondary);transition:border-color .2s,background-color .2s
+  display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:1.1rem 1rem;
+  color:var(--teal);font-size:var(--medium);letter-spacing:-.025em;line-height:1.3;
+  transition:border-color .2s,background-color .2s
 }
-.contact-email strong{
-  display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;
-  color:var(--teal);font-size:var(--medium);font-weight:600;letter-spacing:-.025em;line-height:1.3
+.contact-email strong{font-weight:600}
+@container (min-width:32rem) and (max-width:39rem){
+  .contact-email{font-size:1rem}
 }
-.contact-email strong span{transition:transform .2s}
-.contact-email:is(:hover,:focus-visible){background:#f0f8f6;border-color:#8fb6b0;color:var(--secondary);text-decoration:none}
-.contact-email:is(:hover,:focus-visible) strong span{transform:translate(2px,-2px)}
+.contact-email span{flex:none;transition:transform .2s}
+.contact-email:is(:hover,:focus-visible){background:#f0f8f6;border-color:#8fb6b0;text-decoration:none}
+.contact-email:is(:hover,:focus-visible) span{transform:translate(2px,-2px)}
 .contact-links{display:flex;flex-wrap:wrap;gap:12px 24px;padding:20px 0;color:var(--teal);font-weight:580}
 #visitors{border-top:1px solid var(--line);padding-top:clamp(22px,2.3vw,36px);scroll-margin-top:8px}
 .visitor-card-heading{gap:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
@@ -433,7 +434,8 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   .nav nav a{padding:.7em 0}
   .nav nav a::after{bottom:0}
   .archive-entry,.awards article{padding-block:1.4rem}
-  main:has(:is(#about,#research,#projects,#teaching,#publications,#service,#news):not([hidden])){padding-top:clamp(1.1rem,3svh,2.4rem)}
+  /* All panels labelled by navigation start at the same height. */
+  main:has(> .pane:not([hidden]) > .visually-hidden:first-child){padding-top:clamp(1.1rem,3svh,2.4rem)}
   /* Keep the full bio and paired school records together at laptop heights. */
   main:has(#about:not([hidden])){padding-bottom:.5rem}
   #about .about-copy{padding-block:.85rem}

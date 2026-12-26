@@ -44,7 +44,7 @@ def panel(anchor, section, title, body):
     # The selected navigation link labels the tab visually. Keep its heading
     # in the document outline, and show titles on secondary pages as usual.
     tag = 'h1' if anchor == 'about' else 'h2'
-    if anchor in NAV:
+    if anchor in NAV or anchor == 'contact':
         heading = f'<{tag} class="visually-hidden">{title}</{tag}>'
     else:
         heading = f'<div class="heading"><{tag}>{title}</{tag}></div>'

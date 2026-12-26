@@ -72,10 +72,10 @@ class Sidebar:
             return ' aria-current="page"' if name == key else ''
         links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{escape(label)}</a>'
                  for name, label in NAV.items()]
-        more_start = list(NAV).index('service')
-        nav = (''.join(links[:more_start])
-               + '<button class="nav-more" type="button" aria-controls="more-links" aria-expanded="false" hidden>More</button>'
-               + '<div class="more-links" id="more-links">' + ''.join(links[more_start:]) + '</div>')
+        nav = ('<button class="nav-toggle" type="button" aria-controls="nav-links" aria-expanded="false" hidden>'
+               f'<span class="nav-current">{escape(NAV[key])}</span>'
+               '<span class="nav-icon" aria-hidden="true"></span></button>'
+               '<div class="nav-links" id="nav-links">' + ''.join(links) + '</div>')
         return f"""<div class="shell">
 <aside class="identity" aria-label="Profile"><div class="rail">
 <picture class="portrait">

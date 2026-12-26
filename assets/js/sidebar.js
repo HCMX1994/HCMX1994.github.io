@@ -8,32 +8,45 @@
     roleButton.textContent = open ? 'Less' : 'All roles';
   });
 
-  // Use the same links on section and article pages. Without JS all stay visible.
-  const more = document.querySelector('.nav-more');
-  const links = document.getElementById('more-links');
-  const closeMore = () => {
-    if (more.getAttribute('aria-expanded') === 'true') more.setAttribute('aria-expanded', 'false');
-  };
-  more.hidden = false;
-  more.addEventListener('click', () => {
-    const open = more.getAttribute('aria-expanded') === 'true';
-    more.setAttribute('aria-expanded', String(!open));
-  });
+  // The same seven links serve the desktop navigation and phone disclosure.
+  const toggle = document.querySelector('.nav-toggle');
+  const label = toggle.querySelector('.nav-current');
+  const links = document.getElementById('nav-links');
+  let sectionLabel = label.textContent;
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+  function setMenu(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : sectionLabel + ', open menu');
+    label.textContent = open ? 'Menu' : sectionLabel;
+    if (!open) return;
+    links.scrollTop = 0;
+    // The profile can still be above the bar on short phones.
+    const clipped = links.getBoundingClientRect().bottom + 10 - window.innerHeight;
+    if (clipped > 0) window.scrollBy({top:clipped, behavior:'instant'});
+  }
+
+  function closeMenu() {
+    if (isOpen()) setMenu(false);
+  }
+  setMenu(false);
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => setMenu(!isOpen()));
   document.addEventListener('click', event => {
-    if (event.target !== more) closeMore();
+    if (!toggle.contains(event.target)) closeMenu();
   });
   document.addEventListener('focusin', event => {
-    if (event.target !== more && !links.contains(event.target)) closeMore();
+    if (!toggle.contains(event.target) && !links.contains(event.target)) closeMenu();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && more.getAttribute('aria-expanded') === 'true') {
-      closeMore();
-      more.focus({preventScroll:true});
+    if (event.key === 'Escape' && isOpen()) {
+      closeMenu();
+      toggle.focus({preventScroll:true});
     }
   });
-  matchMedia('(max-width:599px)').addEventListener('change', closeMore);
-  // The menu can already be in use while the portrait is loading.
-  addEventListener('pageshow', event => { if (event.persisted) closeMore(); });
+  matchMedia('(max-width:599px), (pointer:coarse) and (max-width:960px) and (max-height:500px)')
+    .addEventListener('change', closeMenu);
+  addEventListener('pageshow', event => { if (event.persisted) closeMenu(); });
 
   const panels = document.querySelectorAll('main > .pane');
   if (!panels.length) return;
@@ -104,7 +117,6 @@
   }
 
   function show() {
-    closeMore();
     let fragment = location.hash.slice(1);
     try { fragment = decodeURIComponent(fragment); } catch { fragment = ''; }
     const requested = document.getElementById(aliases.get(fragment) || fragment);
@@ -122,6 +134,8 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    sectionLabel = links.querySelector('[aria-current]')?.textContent || current.dataset.title;
+    setMenu(false);
     document.title = current.id === 'about' ? title : current.dataset.title + ' | Xuekang Liu';
 
     // A saved link can point inside a collapsed record, including the location list.
@@ -140,7 +154,8 @@
         requested.scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         const stacked = getComputedStyle(rail).position === 'static';
-        const home = current.id === 'about' && (!fragment || fragment === 'home' || fragment === 'hero-title');
+        const home = current.id === 'about' && (!fragment || fragment === 'home' || fragment === 'hero-title'
+          || (fragment === 'about' && toggle.offsetWidth > 0));
         const top = stacked && !home ? rail.offsetHeight : 0;
         window.scrollTo({top, behavior: 'instant'});
       }

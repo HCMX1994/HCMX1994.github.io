@@ -5,7 +5,7 @@ from lxml import html
 
 NAV = {
     'journey': 'Journey', 'about': 'About', 'research': 'Research', 'projects': 'Projects',
-    'publications': 'Papers', 'teaching': 'Teaching', 'service': 'Service', 'news': 'News',
+    'publications': 'Papers', 'teaching': 'Teaching', 'service': 'Service & Awards', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
@@ -30,14 +30,20 @@ def after_heading(node):
 def panel(anchor, section, title, body, subtitle='', action=''):
     links = ''.join(f'<a href="{url}">{label} <span aria-hidden="true">→</span></a>'
                     for url, label in RELATED.get(anchor, []))
-    if links:
-        action = f'<nav class="sub" aria-label="Related pages">{links}</nav>'
-    heading = 'h1' if anchor == 'journey' else 'h2'
-    intro = ' intro' if anchor == 'journey' else ''
-    label = f'<p>{subtitle}</p>' if subtitle else ''
+    related = f'<nav class="sub after-content" aria-label="Related pages">{links}</nav>' if links else ''
+    # The selected navigation link labels the tab visually. Keep its heading
+    # in the document outline, and show titles on secondary pages as usual.
+    tag = 'h1' if anchor == 'journey' else 'h2'
+    if anchor in NAV:
+        heading = f'<{tag} class="visually-hidden">{title}</{tag}>'
+    else:
+        heading = f'<div class="heading"><{tag}>{title}</{tag}></div>'
+    label = f'<p class="panel-subtitle">{subtitle}</p>' if subtitle else ''
+    tools = f'<div class="heading panel-actions">{action}</div>' if action else ''
     return f"""<section id="{anchor}" class="pane" data-section="{section}" data-title="{title}">
-<div class="heading{intro}"><div><{heading}>{title}</{heading}>{label}</div>{action}</div>
+{heading}{label}{tools}
 {body}
+{related}
 </section>"""
 
 
@@ -56,7 +62,7 @@ class Sidebar:
     def shell(self, main, key):
         def active(name):
             return ' aria-current="page"' if name == key else ''
-        links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{label}</a>'
+        links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{escape(label)}</a>'
                  for name, label in NAV.items()]
         more_start = list(NAV).index('teaching')
         nav = (''.join(links[:more_start])
@@ -162,7 +168,7 @@ class Sidebar:
             panel('publications', 'publications', 'Selected papers', after_heading(pubs),
                   action=markup(pubs[0].find('a'))),
             panel('teaching', 'teaching', 'Teaching', after_heading(get('teaching'))),
-            panel('service', 'service', 'Academic service &amp; recognition',
+            panel('service', 'service', escape(NAV['service']),
                   '<div id="recognition-title">' + after_heading(service) + '</div>'),
             panel('news', 'news', 'News', after_heading(get('news'))),
             panel('contact', 'contact', 'Get in touch', f'<div class="contact-copy">{contact}</div>' + visitors),

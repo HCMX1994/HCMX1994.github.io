@@ -48,8 +48,50 @@
     .addEventListener('change', closeMenu);
   addEventListener('pageshow', event => { if (event.persisted) closeMenu(); });
 
+  // Draw the profile accent once. Only its vertical offset changes between sections.
+  const curves = Array.from({length:13}, (_, n) =>
+    `<path d="M-30 ${164+4*n} C145 ${134+5*n} 192 ${245-7*n} 334 ${101+3*n} S477 ${17+9*n} 535 ${33+10*n}"/>`);
+  rail.insertAdjacentHTML('beforebegin', `
+    <div class="signal-layer" aria-hidden="true"><div class="signal-frame">
+      <svg viewBox="0 0 500 210" preserveAspectRatio="none" fill="none">
+        <defs><linearGradient id="wave-ink">
+          <stop stop-color="#95e5d4" stop-opacity=".03"/>
+          <stop offset=".6" stop-color="#95e5d4" stop-opacity=".12"/>
+          <stop offset="1" stop-color="#95e5d4" stop-opacity=".27"/>
+        </linearGradient></defs>
+        <g stroke="url(#wave-ink)">${curves.join('')}</g>
+      </svg>
+    </div></div>`);
+  const wave = document.querySelector('.signal-frame svg');
+  const header = toggle.closest('.nav');
+  const tabs = [...links.querySelectorAll('[data-nav]')];
+
+  function placeMarker() {
+    const active = links.querySelector('[aria-current]');
+    const shift = [0, 7, -3, 5, 1, -5, 4][tabs.indexOf(active)] ?? 0;
+    wave.style.setProperty('--signal-shift', shift + '%');
+    if (!active || toggle.offsetWidth || !active.offsetWidth) {
+      header.removeAttribute('data-slider');
+      return;
+    }
+    const tab = active.getBoundingClientRect();
+    const bar = header.getBoundingClientRect();
+    header.style.setProperty('--mark-left', (tab.left - bar.left) + 'px');
+    header.style.setProperty('--mark-width', tab.width + 'px');
+    header.style.setProperty('--mark-top', (tab.bottom - bar.top - 2) + 'px');
+    header.setAttribute('data-slider', '');
+  }
+  // Reposition after a font swap, viewport change or return from the phone menu.
+  if ('ResizeObserver' in window) {
+    const sizes = new ResizeObserver(placeMarker);
+    sizes.observe(header);
+    tabs.forEach(tab => sizes.observe(tab));
+  } else {
+    addEventListener('resize', placeMarker);
+  }
+
   const panels = document.querySelectorAll('main > .pane');
-  if (!panels.length) return;
+  if (!panels.length) return placeMarker();
   const aliases = new Map(Object.entries({
     home: 'about', journey: 'academic-journey', 'hero-title': 'about',
     papers: 'publications', recognition: 'service', profile: 'about',
@@ -136,6 +178,7 @@
     });
     sectionLabel = links.querySelector('[aria-current]')?.textContent || current.dataset.title;
     setMenu(false);
+    placeMarker();
     document.title = current.id === 'about' ? title : current.dataset.title + ' | Xuekang Liu';
 
     // A saved link can point inside a collapsed record, including the location list.

@@ -372,12 +372,12 @@ main{
 .contact-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--card-gap);container-type:inline-size}
 .contact-email{
   display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:1.1rem 1rem;
-  color:var(--teal);font-size:var(--medium);letter-spacing:-.025em;line-height:1.3;
+  color:var(--teal);font-size:clamp(1rem,2.6cqi,var(--medium));letter-spacing:-.025em;line-height:1.3;
   transition:border-color .2s,background-color .2s
 }
-.contact-email strong{font-weight:600}
-@container (min-width:32rem) and (max-width:39rem){
-  .contact-email{font-size:1rem}
+.contact-email strong{font-weight:600;text-wrap:balance}
+@container (min-width:32rem) and (max-width:37rem){
+  .contact-email{gap:.4rem;padding-inline:.8rem;font-size:var(--compact)}
 }
 .contact-email span{flex:none;transition:transform .2s}
 .contact-email:is(:hover,:focus-visible){background:#f0f8f6;border-color:#8fb6b0;text-decoration:none}

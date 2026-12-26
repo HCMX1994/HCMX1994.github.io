@@ -1,5 +1,4 @@
 """Render the sidebar from the same profile, collections and metrics as the main build."""
-from base64 import b64encode
 from calendar import month_name
 from html import escape
 from pathlib import Path
@@ -30,14 +29,11 @@ def after_heading(node):
 
 
 def research_picture(image):
-    """Embed a tiny preview and let the browser select one full image."""
+    """Select one responsive photo directly, with the original WebP as fallback."""
     name = Path(image.get('src')).stem.removesuffix('-560')
-    preview = Path(__file__).resolve().parents[1] / 'images' / f'{name}-preview.webp'
-    data = b64encode(preview.read_bytes()).decode('ascii')
     candidates = ', '.join(f'/images/{name}-{w}.avif {w}w' for w in (400, 768, 1080))
     sizes = escape(image.get('sizes'))
-    return (f'<picture style="background-image:url(data:image/webp;base64,{data})">'
-            f'<source type="image/avif" srcset="{candidates}" sizes="{sizes}">'
+    return (f'<picture><source type="image/avif" srcset="{candidates}" sizes="{sizes}">'
             f'{markup(image)}</picture>')
 
 
@@ -138,7 +134,7 @@ class Sidebar:
 
     def research(self):
         titles = ['Reconfigurable circuits and surfaces', 'Antennas and arrays',
-                  'W-band and sub-THz systems']
+                  'W-band and <span>sub-THz</span> systems']
         articles = self.byid('research').findall('.//article[@class="research-card"]')
         cards = []
         for name, card in zip(titles, articles, strict=True):

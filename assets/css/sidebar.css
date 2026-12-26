@@ -198,25 +198,46 @@ main{
 .appointment-role{color:var(--ink);font-weight:550}
 .timeline-item p+p{margin-top:9px}
 .supervisor-credentials{font-size:var(--small);border-left:2px solid #b3c8c6;padding:0 0 0 13px}
-/* Research images and their previews share the same crop. */
+/* Limit the photo column by screen height while letting longer captions grow. */
 #research{container:topics / inline-size}
-.topic{display:grid;grid-template-columns:29% minmax(0,1fr);overflow:clip}
+.topic{display:grid;grid-template-columns:min(27.5%,max(12rem,34svh)) minmax(0,1fr);overflow:clip}
 .topic+.topic{margin-top:var(--card-gap)}
 .topic picture{
-  display:block;position:relative;width:100%;min-height:100%;aspect-ratio:1.4;
-  background-position:center;background-size:cover
+  display:block;position:relative;width:100%;min-height:100%;aspect-ratio:1.47;
+  background:var(--tint)
 }
 .topic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.topic:last-of-type picture{background-color:#edf3f0;background-size:contain;background-repeat:no-repeat}
 .topic:last-of-type img{object-fit:contain}
 .topic>div{align-self:center;padding:1.05rem clamp(1.1rem,2.65cqi,1.8rem)}
 .topic h3{line-height:1.32;text-wrap:balance}
+.topic h3 span{white-space:nowrap}
 .topic p{margin-top:.48rem;line-height:1.52}
 @container topics (max-width:36rem){
-  .topic{grid-template-columns:1fr}
-  .topic picture{aspect-ratio:1.55}
-  .topic:last-of-type picture{aspect-ratio:1.6}
-  .topic>div{padding:1rem}
+  .topic{grid-template-columns:32% minmax(0,1fr)}
+  .topic>div{padding:.8rem 1rem}
+}
+/* On phones, pair the photo with the heading and give the caption a full line. */
+@container topics (max-width:29rem){
+  .topic{grid-template-columns:43% minmax(0,1fr);gap:.7rem .9rem;padding:.9rem}
+  .topic>div{display:contents}
+  .topic picture{min-height:0;align-self:center;overflow:hidden;border-radius:.32rem}
+  .topic h3{align-self:center}
+  .topic p{grid-column:1/-1;margin:0}
+  @media(max-height:780px){
+    .topic{grid-template-columns:40% minmax(0,1fr);padding:.7rem;gap:.5rem .8rem}
+    .topic p{line-height:1.42}
+  }
+  @media(max-height:650px){
+    .topic{padding:.55rem;row-gap:.36rem}
+    .topic picture{aspect-ratio:1.6}
+    .topic+.topic{margin-top:10px}
+  }
+}
+@media(max-width:720px),(orientation:portrait){
+  body:has(#research:not([hidden])) .body-pane{min-height:100svh}
+}
+@media(min-width:721px) and (orientation:landscape){
+  main:has(#research:not([hidden])){padding-bottom:1rem}
 }
 .archive-entry :is(h2,h3) a{color:var(--teal)}
 /* Keep six visible news items in two columns when there is room. */
@@ -599,5 +620,18 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .publication-note{column-gap:.75em;letter-spacing:-.02em}
  .nav-more:after{margin-left:0}
  .nav nav a,.nav-more,.roles a,.name p{font-size:var(--small)}
+}
+/* Keep the three research cards legible on small phones and landscape screens. */
+@media(max-height:599px) and (max-width:920px){
+  .topic p{font-size:max(13px,var(--compact));line-height:1.38}
+  .topic h3{font-size:1.12rem}
+  main:has(#research:not([hidden])){padding-top:.7rem}
+  .topic+.topic{margin-top:.5rem}
+  .topic picture{aspect-ratio:1.6}
+  @container topics (width > 29rem){
+    .topic{grid-template-columns:29% minmax(0,1fr)}
+    .topic>div{padding-block:.35rem}
+    .topic p{margin-top:.25rem}
+  }
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

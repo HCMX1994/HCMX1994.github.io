@@ -123,27 +123,15 @@ class Sidebar:
         return '<div id="academic-journey" role="group" aria-label="Appointments and education">' + ''.join(rows) + '</div>'
 
     def research(self):
-        topics = [
-            ('Reconfigurable circuits and surfaces', None, 0),
-            ('Antennas and arrays', '/portfolio/portfolio-4/', 2),
-            ('W-band and sub-THz systems', '/portfolio/portfolio-1/', None),
-        ]
-        cards = []
-        papers = self.byid('publications').findall('.//article')
+        titles = ['Reconfigurable circuits and surfaces', 'Antennas and arrays',
+                  'W-band and sub-THz systems']
         articles = self.byid('research').findall('.//article[@class="research-card"]')
-        for (name, prototype, number), card in zip(topics, articles, strict=True):
+        cards = []
+        for name, card in zip(titles, articles, strict=True):
             image = markup(card.find('.//img'))
             caption = txt(card.find('.//p'))
-            actions = []
-            if prototype:
-                actions.append(f'<a class="action" href="{prototype}">View prototype →</a>')
-            if number is not None:
-                url = escape(papers[number].find('.//h3/a').get('href'))
-                actions.append(f'<a class="action" href="{url}">Related paper ↗</a>')
-            else:
-                actions.append('<a class="action" href="/#hasc-project">HASC project →</a>')
-            cards.append(f"""<article class="topic">{image}<div><h3>{name}</h3><p>{caption}</p>
-<div class="actions">{''.join(actions)}</div></div></article>""")
+            cards.append(f'<article class="topic">{image}<div><h3>{name}</h3>'
+                         f'<p>{caption}</p></div></article>')
         return ''.join(cards)
 
     def home(self, visitors):

@@ -68,7 +68,7 @@ def render_panel(archive, now=None, compact=False, data=None):
         panel = f'''<aside id="visitors" class="visitor-panel visitor-panel--compact" aria-labelledby="visitor-title">
   <div class="visitor-card-heading"><h3 id="visitor-title">Visitors around the world</h3><span>Umami</span></div>
   <div class="visitor-compact-stats"><div><strong>{total:,}</strong><span>Archived visits</span></div><div><strong id="visitor-current-count">{current_visitors}</strong><span>Visitors · <span id="visitor-current-month">{month_label}</span></span><small id="visitor-current-note" class="visually-hidden">{current_note}</small></div><div><strong>{known}</strong><span>Countries / regions</span></div></div>
-  <svg class="visitor-world" viewBox="0 0 720 310" role="group" aria-label="World map of archived Umami visits by country or region" aria-describedby="visitor-map-note"><image href="/images/visitor-world.svg" width="720" height="310" aria-hidden="true"/>{''.join(markers)}</svg>
+  <noscript class="visitor-map-fallback"><svg class="visitor-world" viewBox="0 0 720 310" role="group" aria-label="World map of archived Umami visits by country or region" aria-describedby="visitor-map-note"><image href="/images/visitor-world.svg" width="720" height="310" aria-hidden="true"/>{''.join(markers)}</svg></noscript>
   <p class="visitor-compact-caption">Saved {stamp}</p>
   <details class="visitor-location-disclosure"><summary>Explore locations <span aria-hidden="true">+</span></summary>
     <p id="visitor-map-note" class="visitor-map-note">Markers show country/region reference points, not precise visitor locations.</p>

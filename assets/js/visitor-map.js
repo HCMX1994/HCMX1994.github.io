@@ -63,7 +63,8 @@ if (typeof document !== 'undefined') (() => {
   const service=data.service, reference=data.reference;
   let saved=service?.snapshot, pending=false;
   const select=document.getElementById('visitor-country'), detail=document.getElementById('visitor-location-detail');
-  const format=new Intl.NumberFormat('en'), svg=panel.querySelector('.visitor-world');
+  const format=new Intl.NumberFormat('en'), pane=panel.closest('.pane');
+  let svg, timer, nextRefresh=0;
   const key=r=>r.code||'unknown';
   const share=n=>data.visits ? `${(n/data.visits*100).toFixed(1)}%` : '0.0%';
   function set(id,value) {const el=document.getElementById(id);if(el)el.textContent=value;}
@@ -114,7 +115,20 @@ if (typeof document !== 'undefined') (() => {
     event.preventDefault();const disclosure=panel.querySelector('details');if(disclosure)disclosure.open=true;
     select.value=marker.dataset.country;renderDetail();
   };
-  svg.addEventListener('click',activate);svg.addEventListener('keydown',activate);select.addEventListener('change',renderDetail);
+  function initMap() {
+    // The server-rendered SVG is visible without JS. With JS, instantiate it
+    // only once Contact is active so a hidden SVG cannot fetch its background.
+    const fallback=panel.querySelector('noscript.visitor-map-fallback');
+    if(fallback) {
+      const template=document.createElement('template');
+      template.innerHTML=fallback.textContent;
+      fallback.replaceWith(template.content);
+    }
+    svg=panel.querySelector('.visitor-world');
+    svg.addEventListener('click',activate);svg.addEventListener('keydown',activate);
+    select.addEventListener('change',renderDetail);
+    repaint();
+  }
   async function refresh() {
     if(!service || pending || document.hidden)return;
     pending=true;
@@ -126,6 +140,20 @@ if (typeof document !== 'undefined') (() => {
       saved=next;data=combined;repaint(true);
     } catch {repaint(false);} finally {pending=false;}
   }
-  repaint();refresh();
-  if(service) {setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);}
+  function syncMap() {
+    clearTimeout(timer);
+    if(document.hidden || pane?.hidden)return;
+    if(!svg)initMap();
+    if(!service)return;
+    const now=Date.now();
+    if(now>=nextRefresh) {
+      nextRefresh=now+60000;
+      refresh();
+    }
+    timer=setTimeout(syncMap,nextRefresh-now);
+  }
+  // Follow the actual pane, including direct links to nested visitor controls.
+  if(pane)new MutationObserver(syncMap).observe(pane,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',syncMap);
+  syncMap();
 })();

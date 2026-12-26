@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-26T14:08:57.034+00:00",
+  "captured_at": "2026-12-26T14:46:57.815+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
   "current_month_visitors": 66,
   "totals": {
-    "visits": 759,
-    "pageviews": 1045
+    "visits": 760,
+    "pageviews": 1046
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 375
+      "visits": 376
     },
     {
       "code": "SG",
@@ -168,7 +168,7 @@
     {
       "country": "GB",
       "name": "Wembley",
-      "visits": 139
+      "visits": 140
     },
     {
       "country": "GB",

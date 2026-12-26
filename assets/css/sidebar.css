@@ -16,6 +16,9 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+/* Keep the navigation width stable when switching between short and long panels. */
+html{scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
 html{font-family:var(--sans);font-size:var(--text);line-height:1.58;scroll-padding-top:calc(var(--nav) + 20px);color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%}
 body,h1,h2,h3,h4,figure,p,ol,dl,dd{margin:0}
 a{color:inherit;text-decoration:none}
@@ -517,6 +520,10 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .nav nav{gap:6px}
  .publication,.awards article{grid-template-columns:12% 1fr}
  main{padding:25px 0}
+}
+/* Leave room for Service & Awards just above the phone menu breakpoint. */
+@media(min-width:600px) and (max-width:639px){
+ .nav nav a{font-size:var(--compact)}
 }
 @media(min-width:600px) and (max-width:759px) and (orientation:portrait){
  .rail{padding-block:26px}

@@ -46,6 +46,20 @@
   }));
   const title = document.title;
 
+  // Keep the home page light. Start all three image requests together on entry,
+  // including images below the fold, without blocking the initial load event.
+  const researchPhotos = document.querySelectorAll('#research .topic img');
+  function loadResearchPhotos() {
+    if (document.readyState !== 'complete') return;
+    for (const photo of researchPhotos) {
+      if (photo.loading === 'lazy') photo.loading = 'eager';
+    }
+  }
+  window.addEventListener('load', () => {
+    if (document.body.dataset.section === 'research') loadResearchPhotos();
+  }, {once:true});
+  document.querySelector('[data-nav="research"]')?.addEventListener('pointerdown', loadResearchPhotos);
+
   // Keep native disclosures as the fallback. Dialogs let the grid stay in place.
   const schools = new Map();
   if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
@@ -102,6 +116,7 @@
     panels.forEach(panel => { panel.hidden = panel !== current; });
     const section = current.dataset.section;
     document.body.dataset.section = section;
+    if (section === 'research') loadResearchPhotos();
     document.querySelectorAll('[data-nav], .rail-links a').forEach(link => {
       const active = link.dataset.nav ? link.dataset.nav === section : link.hash === '#' + current.id;
       if (active) link.setAttribute('aria-current', 'page');

@@ -1,6 +1,8 @@
 """Render the sidebar from the same profile, collections and metrics as the main build."""
+from base64 import b64encode
 from calendar import month_name
 from html import escape
+from pathlib import Path
 from lxml import html
 
 NAV = {
@@ -25,6 +27,18 @@ def txt(node):
 
 def after_heading(node):
     return ''.join(markup(child) for child in list(node)[1:] if isinstance(child.tag, str))
+
+
+def research_picture(image):
+    """Embed a tiny preview and let the browser select one full image."""
+    name = Path(image.get('src')).stem.removesuffix('-560')
+    preview = Path(__file__).resolve().parents[1] / 'images' / f'{name}-preview.webp'
+    data = b64encode(preview.read_bytes()).decode('ascii')
+    candidates = ', '.join(f'/images/{name}-{w}.avif {w}w' for w in (400, 768, 1080))
+    sizes = escape(image.get('sizes'))
+    return (f'<picture style="background-image:url(data:image/webp;base64,{data})">'
+            f'<source type="image/avif" srcset="{candidates}" sizes="{sizes}">'
+            f'{markup(image)}</picture>')
 
 
 def panel(anchor, section, title, body):
@@ -128,7 +142,7 @@ class Sidebar:
         articles = self.byid('research').findall('.//article[@class="research-card"]')
         cards = []
         for name, card in zip(titles, articles, strict=True):
-            image = markup(card.find('.//img'))
+            image = research_picture(card.find('.//img'))
             caption = txt(card.find('.//p'))
             cards.append(f'<article class="topic">{image}<div><h3>{name}</h3>'
                          f'<p>{caption}</p></div></article>')

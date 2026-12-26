@@ -209,7 +209,7 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .project-summary{margin-top:.5rem;font-size:.96rem;line-height:1.52}
 .project-meta{display:grid;margin-top:.85rem;gap:.36rem}
 .project-meta>div{
-  display:grid;grid-template-columns:7.2em minmax(0,1fr);column-gap:.7rem;
+  display:grid;grid-template-columns:7.2em minmax(0,1fr);column-gap:clamp(.8rem,5cqi,2.1rem);
   font-size:.91rem;line-height:1.45
 }
 .project-meta dt{color:var(--secondary)}
@@ -224,10 +224,13 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
   .project-meta{
     grid-column:2;grid-row:1/4;margin-top:.05rem;align-self:start;gap:.52rem
   }
-  .project-meta>div{grid-template-columns:7.15em minmax(0,1fr)}
+  .project-meta>div{
+    grid-template-columns:7.15em minmax(0,1fr);
+    column-gap:clamp(1.2rem,10cqi - 4rem,2.1rem)
+  }
 }
 @container projects (max-width:23rem){
-  .project-meta>div{column-gap:.45rem}
+  .project-meta>div{column-gap:.8rem}
   .project-meta{gap:.4rem}
   .project-history summary{flex-wrap:wrap;gap:3px .6rem}
 }

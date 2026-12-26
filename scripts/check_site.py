@@ -59,6 +59,17 @@ def main():
     # A visitor must see all Scholar numbers and their timestamp before JS runs.
     from lxml import html
     home = html.parse(str(OUT / 'index.html'))
+    from visitor_live import PUBLIC_ORIGIN, SITE
+    trackers = home.xpath('//script[@data-website-id]')
+    if (len(trackers) != 1 or trackers[0].get('src') or
+            trackers[0].get('data-host-url') != PUBLIC_ORIGIN or
+            trackers[0].get('data-website-id') != SITE or
+            trackers[0].get('data-domains') != 'hcmx1994.github.io' or
+            any(trackers[0].get(key) != 'true' for key in ('data-exclude-hash', 'data-exclude-search')) or
+            '/api/send' not in (trackers[0].text or '')):
+        failures.append('Expected one inline Umami tracker using the visitor map service')
+    if home.xpath('//a[@data-nav or @class="connect"][not(starts-with(@href, "#"))]'):
+        failures.append('Homepage tabs must preserve query strings without reloading')
     snapshot = json.loads((OUT / 'assets/data/scholar.json').read_text(encoding='utf-8'))
     for key in ('citations', 'h_index', 'i10_index'):
         if home.xpath(f'//*[@id="publications"]//*[@data-scholar="{key}"]/text()') != [f'{snapshot[key]:,}']:

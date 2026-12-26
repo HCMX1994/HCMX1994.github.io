@@ -11,7 +11,7 @@ NAV = {
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
 RELATED = {
-    'about': [('/#experience', 'Full history')],
+    'about': [('#experience', 'Full history')],
     'news': [('/year-archive/', 'News archive')],
 }
 
@@ -67,10 +67,10 @@ class Sidebar:
             for item in self.index.findall('.//dl[@class="hero-appointment"]')
         )
 
-    def shell(self, main, key):
+    def shell(self, main, key, home_path='/'):
         def active(name):
             return ' aria-current="page"' if name == key else ''
-        links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{escape(label)}</a>'
+        links = [f'<a href="{home_path}#{name}" data-nav="{name}"{active(name)}>{escape(label)}</a>'
                  for name, label in NAV.items()]
         nav = ('<button class="nav-toggle" type="button" aria-controls="nav-links" aria-expanded="false" hidden>'
                f'<span class="nav-current">{escape(NAV[key])}</span>'
@@ -89,7 +89,7 @@ class Sidebar:
 <div class="roles" id="roles">{self.roles}</div>
 <nav class="rail-links" aria-label="Profile links">
 <button type="button" class="role-toggle" aria-controls="roles" aria-expanded="false">All roles</button>
-<a class="connect" href="/#contact">Get in touch <span aria-hidden="true">→</span></a>
+<a class="connect" href="{home_path}#contact">Get in touch <span aria-hidden="true">→</span></a>
 </nav>
 </div></aside>
 <div class="body-pane"><header class="nav"><nav aria-label="Main navigation">{nav}</nav></header>
@@ -162,7 +162,8 @@ class Sidebar:
             panel('news', 'news', 'News', after_heading(get('news'))),
             panel('contact', 'contact', 'Get in touch', f'<div class="contact-copy">{contact}</div>' + visitors),
         ]
-        return self.shell('\n'.join(panes), 'about')
+        # Fragment-only links preserve an incoming query and avoid a second pageview.
+        return self.shell('\n'.join(panes), 'about', home_path='')
 
     def article(self, route, inner):
         key = {'portfolio': 'research', 'posts': 'news', 'year-archive': 'news',

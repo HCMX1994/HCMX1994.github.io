@@ -24,6 +24,7 @@ SIDEBAR_JS_NAME = f'sidebar.{hashlib.sha256(SIDEBAR_JS.read_bytes()).hexdigest()
 STATS_JS = ROOT / 'assets/js/profile-stats.js'
 STATS_JS_NAME = f'profile-stats.{hashlib.sha256(STATS_JS.read_bytes()).hexdigest()[:12]}.js'
 VISITOR_JS = ROOT / 'assets/js/visitor-map.js'
+UMAMI_JS = (ROOT / 'assets/js/umami-3.4.0.js').read_text(encoding='utf-8')
 VISITOR_JS_NAME = f'visitor-map.{hashlib.sha256(VISITOR_JS.read_bytes()).hexdigest()[:12]}.js'
 sys.path.insert(0, str(ROOT / '.build-deps'))
 import markdown
@@ -102,7 +103,10 @@ def write_route(route, content):
     path.write_text(content, encoding='utf-8')
 
 def render_layout(content, title, route, description=''):
+    from visitor_live import PUBLIC_ORIGIN, SITE
     layout = (ROOT / '_layouts/academic-home.html').read_text(encoding='utf-8-sig')
+    layout = layout.replace('{{ umami_site }}', SITE).replace('{{ umami_origin }}', PUBLIC_ORIGIN)
+    layout = layout.replace('/* UMAMI_TRACKER */', UMAMI_JS)
     seo_title = 'Xuekang Liu | Lecturer at Lancaster University' if route == '/' else f'{title} | Xuekang Liu'
     layout = layout.replace('{{ page.title }} | {{ site.name }}', escape(seo_title))
     layout = layout.replace('{{ content }}', content)

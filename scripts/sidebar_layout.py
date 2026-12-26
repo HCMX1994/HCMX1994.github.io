@@ -5,7 +5,7 @@ from lxml import html
 
 NAV = {
     'about': 'About', 'research': 'Research', 'projects': 'Projects',
-    'publications': 'Papers', 'teaching': 'Teaching', 'service': 'Service & Awards', 'news': 'News',
+    'teaching': 'Teaching', 'publications': 'Papers', 'service': 'Service & Awards', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
@@ -27,7 +27,7 @@ def after_heading(node):
     return ''.join(markup(child) for child in list(node)[1:] if isinstance(child.tag, str))
 
 
-def panel(anchor, section, title, body, subtitle=''):
+def panel(anchor, section, title, body):
     links = ''.join(f'<a href="{url}">{label} <span aria-hidden="true">→</span></a>'
                     for url, label in RELATED.get(anchor, []))
     related = f'<nav class="sub after-content" aria-label="Related pages">{links}</nav>' if links else ''
@@ -38,9 +38,8 @@ def panel(anchor, section, title, body, subtitle=''):
         heading = f'<{tag} class="visually-hidden">{title}</{tag}>'
     else:
         heading = f'<div class="heading"><{tag}>{title}</{tag}></div>'
-    label = f'<p class="panel-subtitle">{subtitle}</p>' if subtitle else ''
     return f"""<section id="{anchor}" class="pane" data-section="{section}" data-title="{title}">
-{heading}{label}
+{heading}
 {body}
 {related}
 </section>"""
@@ -63,7 +62,7 @@ class Sidebar:
             return ' aria-current="page"' if name == key else ''
         links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{escape(label)}</a>'
                  for name, label in NAV.items()]
-        more_start = list(NAV).index('teaching')
+        more_start = list(NAV).index('service')
         nav = (''.join(links[:more_start])
                + '<button class="nav-more" type="button" aria-controls="more-links" aria-expanded="false" hidden>More</button>'
                + '<div class="more-links" id="more-links">' + ''.join(links[more_start:]) + '</div>')
@@ -147,13 +146,12 @@ class Sidebar:
         service = self.index.find('.//section[@class="section recognition-section"]')
         contact = after_heading(get('contact').find('div[@class="contact-copy"]'))
         panes = [
-            panel('about', 'about', 'About', markup(get('about')[1]) + self.journey(),
-                  txt(self.index.find('.//div[@class="hero-intro"]/p'))),
+            panel('about', 'about', 'About', markup(get('about')[1]) + self.journey()),
             panel('experience', 'about', 'Experience &amp; education', markup(get('experience')[1])),
             panel('research', 'research', 'Research', self.research()),
             panel('projects', 'projects', 'Research projects', after_heading(get('projects'))),
-            panel('publications', 'publications', 'Selected papers', after_heading(pubs)),
             panel('teaching', 'teaching', 'Teaching', after_heading(get('teaching'))),
+            panel('publications', 'publications', 'Selected papers', after_heading(pubs)),
             panel('service', 'service', escape(NAV['service']),
                   '<div id="recognition-title">' + after_heading(service) + '</div>'),
             panel('news', 'news', 'News', after_heading(get('news'))),

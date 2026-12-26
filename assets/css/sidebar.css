@@ -156,22 +156,21 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .info article:last-child{margin-bottom:0}
 .info .appointment-role{font-weight:620;margin:5px 0}
 .info p+p{margin-top:6px}
-.panel-subtitle{color:var(--teal);font-size:.89rem;letter-spacing:.035em;font-weight:530;margin-bottom:.9rem}
 .about-copy{max-width:73ch}
 .about-copy p{
-  font-size:1.05rem;line-height:1.78;text-align:justify;text-align-last:start;
-  text-justify:inter-word;text-wrap:wrap;hyphens:auto;hyphenate-limit-chars:9 4 4
+  color:#344e53;font-size:1.05rem;line-height:1.7;text-align:justify;text-align-last:start;
+  text-justify:inter-word;text-wrap:wrap;-webkit-hyphens:none;hyphens:none
 }
-.about-copy .lead{color:var(--ink);font-size:1.11rem;line-height:1.55}
+.about-copy .lead{color:var(--ink);font-weight:460}
 .about-copy p+p{margin-top:1.1rem}
 .about-copy .term{white-space:nowrap}
-.about-copy a{hyphens:none}
+.about-copy a{color:var(--teal);font-weight:550}
 @media(max-width:599px){
-  .panel-subtitle{letter-spacing:.01em}
-  .about-copy p{font-size:1rem;line-height:1.68;hyphenate-limit-chars:7 3 3}
-  .about-copy .lead{font-size:1.1rem}
+  /* Keep a consistent line length for the longer engineering terms on phones. */
+  .about-copy{container-type:inline-size}
+  .about-copy p{font-size:1rem;font-size:clamp(.9rem,4.23cqi,1.1rem);line-height:1.68}
 }
-.about-copy a,.timeline-item a,.info a:not(.action),.article-body a{color:var(--teal);text-decoration:underline;text-decoration-color:#a1bdbe;text-underline-offset:4px}
+.timeline-item a,.info a:not(.action),.article-body a{color:var(--teal);text-decoration:underline;text-decoration-color:#a1bdbe;text-underline-offset:4px}
 .experience-column+.experience-column{margin-top:42px}
 .experience-column-title{font-size:clamp(23px,2.1vw,30px);margin-bottom:23px}
 .timeline{margin-left:5px;border-left:1px solid #bfd1d1}
@@ -262,18 +261,21 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 }
 .publication-note>.text-link{font-size:inherit;padding-block:.7rem}
 .publication strong{color:var(--ink)}
-.scholar-panel{padding:23px 26px 20px;background:var(--rail);color:white;border-radius:5px}
+.scholar-panel,.service-highlights{padding:23px 26px 20px;background:var(--rail);color:white;border-radius:5px}
 .scholar-metrics,.visitor-compact-stats,.review-metric-items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .scholar-metrics div,.visitor-compact-stats div,.review-metric-link{display:flex;flex-direction:column;gap:4px}
 .scholar-metrics strong,.visitor-compact-stats strong,.review-metric-link strong{font-size:clamp(30px,3.5vw,48px);font-weight:550;line-height:1.1;letter-spacing:-.03em}
-.scholar-panel p{color:#c6d9d9;font-size:var(--small);margin-top:18px}
-.scholar-panel time{color:inherit}
-.service-highlights{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:24px;border-bottom:1px solid var(--line);padding-bottom:24px}
+.scholar-panel p,.review-metric p{color:#c6d9d9;font-size:var(--small);margin-top:18px}
+.scholar-panel time,.service-highlights time{color:inherit}
+.service-highlights{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:24px}
+.service-highlights a:hover{color:#fff}
 .review-metric-items{grid-template-columns:1fr 1fr}
-.review-metric-link strong,.visitor-compact-stats strong{color:var(--teal)}
-.review-metric-source{display:block;color:var(--secondary);font-size:var(--small);margin-top:4px}
-.review-metric p{font-size:var(--small);margin-top:11px}
-.editorial-appointment{border-left:1px solid var(--line);padding-left:23px}
+.review-metric-link>span{display:flex;flex:1;flex-direction:column;justify-content:space-between;text-wrap:balance}
+.visitor-compact-stats strong{color:var(--teal)}
+.review-metric-source{display:block;color:#c6d9d9;font-size:var(--small);margin-top:4px}
+.editorial-appointment{border-left:1px solid #ffffff45;padding-left:23px}
+.editorial-appointment p{color:#e1eeee}
+.editorial-appointment .small-label{color:#b8dfd9}
 .editorial-appointment h3{margin:6px 0}
 .recognition-copy details:first-of-type{border-top:0}
 .recognition-copy details ul{padding:0 0 8px 20px;margin:0}
@@ -345,20 +347,15 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   /* Keep the full bio and paired school records together at laptop heights. */
   main:has(#about:not([hidden])){padding-block:clamp(1.1rem,3svh,2.4rem) .5rem}
   #about .about-copy{max-width:none}
-  #about .about-copy p{line-height:1.55;font-size:1rem;text-wrap:pretty}
-  #about .about-copy .lead{font-size:1.075rem}
+  #about .about-copy p{line-height:1.6;font-size:1rem}
   #about .about-copy p+p{margin-top:.78rem}
-  #about .panel-subtitle{margin-bottom:.65rem}
   #academic-journey{margin-top:1.3rem;--gap:.8rem}
   .school-card{--mark:clamp(32px,min(10cqi,5svh),3.2rem);padding-block:.78rem;row-gap:.6rem}
   #about .after-content{margin-top:.32rem}
 }
-@media(min-width:1200px) and (orientation:landscape){
- .about-copy .person-link{white-space:nowrap}
-}
 @media(max-width:1050px){
  .service-highlights{grid-template-columns:1fr}
- .editorial-appointment{border:0;border-top:1px solid var(--line);padding:20px 0 0}
+ .editorial-appointment{border:0;border-top:1px solid #ffffff45;padding:18px 0 0}
  .sub{gap:4px 17px}
  .topic{grid-template-columns:31% minmax(0,1fr)}
 }
@@ -383,7 +380,6 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  main:has(#about:not([hidden])){padding-block:.95rem .25rem}
  #about .about-copy p{line-height:1.48}
  #about .about-copy p+p{margin-top:.6rem}
- #about .panel-subtitle{margin-bottom:.45rem}
  #academic-journey{margin-top:1rem;--gap:.7rem}
  .school-card{padding-block:.65rem;row-gap:.5rem}
  #about .after-content{margin-top:0}
@@ -542,13 +538,14 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .topic{gap:17px}
  .topic img{aspect-ratio:1.68}
  .actions{margin-top:10px}
- .scholar-panel{padding:19px 14px}
+ .scholar-panel,.service-highlights{padding:19px 14px}
  .publication-note{column-gap:1em;font-size:clamp(12px,3.2vw,14px)}
  .teaching-school+.teaching-school{margin-top:2.3rem}
  .scholar-metrics,.visitor-compact-stats{gap:7px}
- .scholar-metrics strong,.visitor-compact-stats strong{font-size:28px}
+ .scholar-metrics strong,.review-metric-link strong,.visitor-compact-stats strong{font-size:28px}
  .scholar-metrics span,.visitor-compact-stats span{font-size:12px}
- .scholar-panel p{font-size:11px}
+ .scholar-panel p,.review-metric p{font-size:11px}
+ .review-metric-link{font-size:clamp(13px,3.6vw,15px);line-height:1.4}
  .appointment-heading{display:block}
  .appointment-location{display:block;margin-top:4px}
  .news-item h3{font-size:20px}

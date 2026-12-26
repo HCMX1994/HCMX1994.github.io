@@ -4,14 +4,13 @@ from html import escape
 from lxml import html
 
 NAV = {
-    'journey': 'Journey', 'about': 'About', 'research': 'Research', 'publications': 'Papers',
-    'teaching': 'Teaching', 'service': 'Service', 'news': 'News',
+    'journey': 'Journey', 'about': 'About', 'research': 'Research', 'projects': 'Projects',
+    'publications': 'Papers', 'teaching': 'Teaching', 'service': 'Service', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
 RELATED = {
     'journey': [('/#experience', 'Full history')],
-    'research': [('/#projects', 'Projects')],
     'news': [('/year-archive/', 'News archive')],
 }
 
@@ -59,9 +58,10 @@ class Sidebar:
             return ' aria-current="page"' if name == key else ''
         links = [f'<a href="/#{name}" data-nav="{name}"{active(name)}>{label}</a>'
                  for name, label in NAV.items()]
-        nav = (''.join(links[:4])
+        more_start = list(NAV).index('teaching')
+        nav = (''.join(links[:more_start])
                + '<button class="nav-more" type="button" aria-controls="more-links" aria-expanded="false" hidden>More</button>'
-               + '<div class="more-links" id="more-links">' + ''.join(links[4:]) + '</div>')
+               + '<div class="more-links" id="more-links">' + ''.join(links[more_start:]) + '</div>')
         return f"""<div class="shell">
 <aside class="identity" aria-label="Profile"><div class="rail">
 <div class="portrait"><img src="/images/xuekang-liu-airport.jpg" fetchpriority="high" width="5273" height="3515" alt="{self.name}"></div>
@@ -86,25 +86,24 @@ class Sidebar:
             [self.byid('kent-phd')],
             [self.byid('xidian-masters'), jobs[-1]],
         ]
-        prior_role = ' <span class="prior-role"><span aria-hidden="true">· </span>Former&nbsp;postdoc</span>'
         titles = [('Lecturer (Assistant Professor)', 'Former postdoc'),
                   ('Honorary Research Fellow', 'Former postdoc'),
                   ('PhD in Engineering',), ('Master’s', 'BEng')]
-        desc = [titles[0][0] + prior_role, titles[1][0] + prior_role,
-                titles[2][0], ' &amp; '.join(titles[3])]
         schools = self.byid('academic-journey').findall('.//li')
-        for i, (li, records, summary) in enumerate(zip(schools, entries, desc, strict=True)):
+        for i, (li, records, labels) in enumerate(zip(schools, entries, titles, strict=True)):
             title = txt(li.find('a/strong'))
-            date = txt(li.find('a/span[@class="overview-date"]'))
+            periods = txt(li.find('a/span[@class="overview-date"]')).split(' · ')
             if records[0].get('id') == 'lancaster-lecturer':
                 # The Lancaster appointments are separated by a year at Imperial.
-                previous = escape(records[1][0].text.strip().replace('June ', 'Jun '))
-                date += f' <span class="prior-date"><span aria-hidden="true">· </span>{previous}</span>'
+                periods.append(escape(records[1][0].text.strip().replace('June ', 'Jun ')))
+            date = periods[0] + ''.join(f' <span class="prior-date">{p}</span>' for p in periods[1:])
+            summary = escape(labels[0]) + ''.join(
+                f' <span class="prior-role">{escape(label)}</span>' for label in labels[1:])
             logo = markup(li.find('a/span/img'))
             details = []
             # On phone cards, put each role directly above its dates.
             compact = []
-            for number, (entry, label) in enumerate(zip(records, titles[i], strict=True)):
+            for number, (entry, label) in enumerate(zip(records, labels, strict=True)):
                 period = entry[0].text.strip()
                 short = ' '.join(w[:3] if w in month_name else w for w in period.split())
                 # Give the two current appointments the same two-line rhythm.
@@ -159,7 +158,7 @@ class Sidebar:
                   txt(self.index.find('.//div[@class="hero-intro"]/p'))),
             panel('experience', 'journey', 'Experience &amp; education', markup(get('experience')[1])),
             panel('research', 'research', 'Research', self.research()),
-            panel('projects', 'research', 'Research projects', after_heading(get('projects'))),
+            panel('projects', 'projects', 'Research projects', after_heading(get('projects'))),
             panel('publications', 'publications', 'Selected papers', after_heading(pubs),
                   action=markup(pubs[0].find('a'))),
             panel('teaching', 'teaching', 'Teaching', after_heading(get('teaching'))),

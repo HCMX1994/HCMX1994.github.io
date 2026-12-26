@@ -38,7 +38,7 @@
   const panels = document.querySelectorAll('main > .pane');
   if (!panels.length) return;
   const aliases = new Map(Object.entries({
-    home: 'journey', 'academic-journey': 'journey', 'hero-title': 'journey',
+    home: 'about', journey: 'academic-journey', 'hero-title': 'about',
     papers: 'publications', recognition: 'service', profile: 'about',
     'work-experience': 'experience', education: 'experience', 'experience-title': 'experience',
     'visitor-page': 'visitors', 'news-title': 'news', 'projects-title': 'projects',
@@ -98,7 +98,7 @@
     for (const dialog of schools.values()) {
       if (dialog.open && dialog !== school) dialog.close();
     }
-    const current = requested?.closest('.pane') || document.getElementById('journey');
+    const current = requested?.closest('.pane') || document.getElementById('about');
     panels.forEach(panel => { panel.hidden = panel !== current; });
     const section = current.dataset.section;
     document.body.dataset.section = section;
@@ -107,7 +107,7 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    document.title = current.id === 'journey' ? title : current.dataset.title + ' | Xuekang Liu';
+    document.title = current.id === 'about' ? title : current.dataset.title + ' | Xuekang Liu';
 
     // A saved link can point inside a collapsed record, including the location list.
     const nested = requested && current !== requested && current.contains(requested);
@@ -118,13 +118,15 @@
     }
     requestAnimationFrame(() => {
       if (school) {
+        requested.scrollIntoView({block: 'center', behavior: 'instant'});
         requested.querySelector('button').focus({preventScroll:true});
         school.showModal();
       } else if (nested && !requested.matches('h1,h2,#recognition-title')) {
         requested.scrollIntoView({block: 'start', behavior: 'instant'});
       } else {
         const stacked = getComputedStyle(rail).position === 'static';
-        const top = stacked && current.id !== 'journey' ? rail.offsetHeight : 0;
+        const home = current.id === 'about' && (!fragment || fragment === 'home' || fragment === 'hero-title');
+        const top = stacked && !home ? rail.offsetHeight : 0;
         window.scrollTo({top, behavior: 'instant'});
       }
     });

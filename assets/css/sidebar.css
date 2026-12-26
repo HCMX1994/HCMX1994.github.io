@@ -50,7 +50,7 @@ small,time,.small-label,.entry-meta{font-size:var(--small);color:var(--teal);fon
 .rail-links a[aria-current],.rail-links a:hover{color:#c5e7df;border-color:currentColor}
 .role-toggle{display:none}
 .body-pane{display:flex;flex-direction:column;min-width:0;padding:0 var(--gutter)}
-.nav-more,.school-records{display:none}
+.nav-more{display:none}
 .more-links{display:contents}
 .nav{position:sticky;top:0;z-index:6;background:var(--paper);box-shadow:0 1px 0 var(--line)}
 .nav nav{display:flex;align-items:center;justify-content:space-between;min-height:var(--nav);gap:8px}
@@ -65,21 +65,20 @@ main :where(p,li,article,a){overflow-wrap:anywhere}
 @keyframes appear{from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:none}}
 .heading,.actions{display:flex;gap:11px 20px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .heading{padding-bottom:clamp(22px,2.2vw,32px)}
-.heading.panel-actions{justify-content:flex-end;padding-bottom:.85rem}
 .action,.text-link,.back-link,.home-link{display:inline-flex;align-items:baseline;gap:.6em;color:var(--teal);font-weight:610;font-size:var(--small)}
 .action:hover span{transform:translateX(4px)}
 main a:hover,footer a:hover{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
 main :is(.action,.text-link,.home-link,.back-link):hover{text-decoration:none;color:#052b38}
 .sub{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
 .sub.after-content{justify-content:flex-end;margin-top:.8rem}
-.sub a,.heading>.text-link{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-weight:610;font-size:var(--small);color:var(--teal);white-space:nowrap}
-.sub a:hover,.heading>.text-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.sub a{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-weight:610;font-size:var(--small);color:var(--teal);white-space:nowrap}
+.sub a:hover,.publication-note>.text-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .sub a span{font-size:1.15em}
 .pane+.pane{scroll-margin-top:14px}
 .pane:not([hidden])+.pane:not([hidden]){padding-top:36px}
 .sub small{font-weight:550;font-size:11px;border-radius:4px;background:#deede9;padding:2px 6px}
 footer{display:flex;gap:10px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:18px 0 22px;color:var(--secondary);font-size:clamp(12px,1vw,14px)}
-body[data-section="journey"]:has(#journey:not([hidden])) footer{display:none}
+body:has(#about:not([hidden])) footer{display:none}
 details{border-top:1px solid var(--line)}
 summary{display:flex;gap:10px;align-items:center;list-style:none;cursor:pointer;font-weight:600;line-height:1.45;padding:20px 0}
 summary::-webkit-details-marker{display:none}
@@ -89,16 +88,15 @@ summary:hover{color:var(--teal)}
 summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 /* The four journey cards share the same logo band and text baselines. */
 #academic-journey{
-  --gap:clamp(12px,1.26rem,40px);
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);grid-auto-rows:1fr;
+  --gap:clamp(12px,1rem,26px);margin-top:1.65rem;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);grid-auto-rows:1fr
 }
 .university{border:0;container:school / inline-size}
 .school-card{
-  --pad:clamp(14px,6.5cqi,2.1rem);
-  --mark:clamp(37px,14.5cqi,3.55rem);
+  --pad:clamp(13px,4.5cqi,1.2rem);
+  --mark:clamp(36px,12cqi,3rem);
   display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;
-  width:100%;height:100%;text-align:left;
-  gap:clamp(16px,5cqi,1.55rem) 8px;
+  width:100%;height:100%;text-align:left;gap:.8rem .6rem;
   padding:var(--pad);background:white;border:1px solid var(--line);border-radius:.55rem;
   transition:background .18s,border-color .18s;
 }
@@ -121,30 +119,24 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .school-card:is(:hover,:focus-visible) .school-more,.school-close:hover{
   color:white;background:var(--teal);border-color:var(--teal)
 }
-.org{grid-area:2/1/3/-1;align-self:end;display:grid;gap:.27rem}
-.org time{font-size:var(--small);font-weight:530;line-height:1.4;color:var(--teal);margin-bottom:.14em}
-.org strong{font-size:clamp(18px,5.45cqi,1.56rem);letter-spacing:-.03em;font-weight:600;color:var(--ink);line-height:1.25;text-wrap:balance}
-.org>span{font-size:clamp(14px,3.55cqi,.96rem);line-height:1.4;color:var(--secondary);font-weight:420;min-height:2.8em}
-.prior-role,.prior-date{display:block;white-space:nowrap}
-@container school (max-width:260px){
-  .school-card{--pad:clamp(11px,6.7cqi,16px);--mark:clamp(27px,18cqi,40px);gap:1.15rem 4px}
-  .org time{font-size:clamp(11px,6.7cqi,12.5px);letter-spacing:-.015em}
-  .org strong{font-size:clamp(15px,9.7cqi,18px)}
-  .org>span{font-size:clamp(12px,7.4cqi,14px)}
-  .school-more{width:22px;border:0;margin:-2px -3px 0 0}
+.school-records{
+  grid-area:2/1/3/-1;display:grid;align-content:start;gap:.32rem;
+  color:var(--ink);font-size:clamp(13px,3.7cqi,.95rem);line-height:1.32;font-weight:560
+}
+.school-records>span{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.school-records>span>span{letter-spacing:-.018em;text-wrap:balance}
+.school-records time{color:var(--secondary);font-weight:450;font-size:.9em;white-space:nowrap}
+@container school (min-width:20rem) and (max-width:23rem){
+  .school-card{padding-inline:.73rem}
+  .school-records{font-size:.84rem;letter-spacing:-.012em}
+  .school-records>span{gap:.32rem}
+}
+@container school (width < 20rem){
+  .school-records{gap:.65rem}
+  .school-records>span{display:grid;gap:3px}
+  .school-records time{white-space:normal;text-wrap:balance}
+  .school-more{width:22px;border:0;align-self:center}
   .school-more:before,.school-more:after{width:60%}
-}
-@container school (max-width:235px){
-  .org{align-self:start;gap:5px}
-  .org time{min-height:2.8em}
-  #school-0 .org strong,#school-1 .org strong{min-height:2.5em}
-  #school-0 .org>span,#school-1 .org>span{font-size:clamp(12px,6cqi,14px)}
-  .org>span{min-height:0}
-}
-@container school (max-width:153px){
-  .org time{font-size:11px;text-wrap:balance}
-  .school-card{column-gap:10px}
-  .org strong{font-size:14px}
 }
 .school-dialog{
   color:var(--ink);background:white;width:min(36rem,92vw);max-width:none;max-height:85svh;
@@ -202,16 +194,46 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .archive-entry :is(h2,h3) a{color:var(--teal)}
 .topic p{margin-top:9px}
 .actions{justify-content:flex-start;margin-top:14px;gap:6px 20px}
-.projects-grid,.news-list,.teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(21px,3vw,40px)}
-.project-card,.project-archive-item,.news-item{padding:23px 0 26px;border-top:1px solid var(--line)}
-.project-card:nth-child(-n+2),.news-list:not(details *) .news-item:nth-child(-n+2){border-top:0;padding-top:0}
-.project-card h3,.project-archive-item h3,.news-item h3{margin:8px 0 11px;font-size:clamp(18px,1.62vw,24px);line-height:1.32}
-.project-meta{display:grid;gap:8px;margin-top:15px}
-.project-meta>div{display:grid;grid-template-columns:34% 1fr;gap:9px;font-size:.91rem}
+.news-list,.teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(21px,3vw,40px)}
+.news-item{padding:23px 0 26px;border-top:1px solid var(--line)}
+.news-list:not(details *) .news-item:nth-child(-n+2){border-top:0;padding-top:0}
+.news-item h3{margin:8px 0 11px;font-size:clamp(18px,1.62vw,24px);line-height:1.32}
+/* One project per row. Move the facts below the summary on narrow screens. */
+#projects{container:projects / inline-size}
+:is(.project-card,.project-archive-item){
+  padding-block:1.3rem;border-top:1px solid var(--line)
+}
+.project-card:first-child{padding-top:0;border:0}
+:is(.project-card,.project-archive-item) h3{
+  margin:.32rem 0 0;font-size:1.2rem;line-height:1.32;letter-spacing:-.025em
+}
+.project-summary{margin-top:.5rem;font-size:.96rem;line-height:1.52}
+.project-meta{display:grid;margin-top:.85rem;gap:.36rem}
+.project-meta>div{
+  display:grid;grid-template-columns:7.2em minmax(0,1fr);column-gap:.7rem;
+  font-size:.91rem;line-height:1.45
+}
 .project-meta dt{color:var(--secondary)}
-.project-meta dd{font-weight:560}
+.project-meta dd{font-weight:550;text-wrap:pretty;color:var(--ink)}
+@container projects (min-width:45rem){
+  :is(.project-card,.project-archive-item){
+    display:grid;grid-template-columns:minmax(0,1fr) max(19rem,37%);
+    column-gap:4.3%;grid-template-rows:auto auto 1fr;
+    padding-block:clamp(1.05rem,2.25svh,1.6rem)
+  }
+  :is(.project-card,.project-archive-item)>:not(.project-meta){grid-column:1}
+  .project-meta{
+    grid-column:2;grid-row:1/4;margin-top:.05rem;align-self:start;gap:.52rem
+  }
+  .project-meta>div{grid-template-columns:7.15em minmax(0,1fr)}
+}
+@container projects (max-width:23rem){
+  .project-meta>div{column-gap:.45rem}
+  .project-meta{gap:.4rem}
+  .project-history summary{flex-wrap:wrap;gap:3px .6rem}
+}
 .teaching-school{container:teaching / inline-size}
-.teaching-school+.teaching-school{margin-top:1.35rem}
+.teaching-school+.teaching-school{margin-top:clamp(2.25rem,5.5svh,3.25rem)}
 .teaching-school header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.24rem 1em}
 .teaching-school h3{font-size:1.55rem;letter-spacing:-.03em}
 .teaching-school header .small-label{font-size:.96rem;letter-spacing:0}
@@ -234,7 +256,11 @@ summary>span{font-size:var(--small);color:var(--secondary);font-weight:450}
 .publication-year{font-size:1.25rem;line-height:1.25;font-weight:580;color:var(--teal)}
 .publication-year span{display:block;font-size:.85rem;margin-top:6px;color:var(--secondary);font-weight:400}
 .publication .venue{font-size:.92rem;margin-top:4px}
-.publication-note{margin:19px 0;font-size:var(--small)}
+.publication-note{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:0 1.6em;
+  font-size:var(--small);margin-block:.38rem
+}
+.publication-note>.text-link{font-size:inherit;padding-block:.7rem}
 .publication strong{color:var(--ink)}
 .scholar-panel{padding:23px 26px 20px;background:var(--rail);color:white;border-radius:5px}
 .scholar-metrics,.visitor-compact-stats,.review-metric-items{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -295,7 +321,6 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
     --nav:clamp(60px,10.7svh,7rem);
     --gutter:clamp(28px,5vw,7rem);
     --stage:min(100svh,max(780px,82vw),75rem);
-    --foot:clamp(1.4rem,6.5svh,4.3rem);
   }
   .shell{grid-template-columns:clamp(27%,calc(16vw + 27svh),32%) minmax(0,1fr)}
   .rail{
@@ -312,23 +337,29 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   .body-pane{margin-inline:auto;width:100%;max-width:calc(62rem + 2 * var(--gutter))}
   .nav nav a{font-size:clamp(14px,1rem,32px);padding:.7em 0}
   .nav nav a::after{bottom:0}
-  .project-card h3,.news-item h3,.project-archive-item h3{font-size:1.29rem}
+  .news-item h3{font-size:1.29rem}
   .scholar-metrics strong,.visitor-compact-stats strong,.review-metric-link strong{font-size:2.45rem}
   .experience-column-title{font-size:1.53rem}
-  .topic,.archive-entry,.publication,.awards article,.project-card,.news-item{padding-block:1.4rem}
+  .topic,.archive-entry,.publication,.awards article,.news-item{padding-block:1.4rem}
   .contact-copy .contact-email{font-size:1.48rem}
-  main:has(#journey:not([hidden])){padding:0 0 var(--foot)}
-  /* Let the grid fill the space above Full history at its actual link height. */
-  #journey{display:flex;flex-direction:column;min-height:calc(var(--stage) - var(--nav) - var(--foot));padding-top:1.75rem}
-  #academic-journey{flex:1}
+  /* Keep the full bio and paired school records together at laptop heights. */
+  main:has(#about:not([hidden])){padding-block:clamp(1.1rem,3svh,2.4rem) .5rem}
+  #about .about-copy{max-width:none}
+  #about .about-copy p{line-height:1.55;font-size:1rem;text-wrap:pretty}
+  #about .about-copy .lead{font-size:1.075rem}
+  #about .about-copy p+p{margin-top:.78rem}
+  #about .panel-subtitle{margin-bottom:.65rem}
+  #academic-journey{margin-top:1.3rem;--gap:.8rem}
+  .school-card{--mark:clamp(32px,min(10cqi,5svh),3.2rem);padding-block:.78rem;row-gap:.6rem}
+  #about .after-content{margin-top:.32rem}
+}
+@media(min-width:1200px) and (orientation:landscape){
+ .about-copy .person-link{white-space:nowrap}
 }
 @media(max-width:1050px){
  .service-highlights{grid-template-columns:1fr}
  .editorial-appointment{border:0;border-top:1px solid var(--line);padding:20px 0 0}
- .projects-grid{grid-template-columns:1fr}
- .project-card:nth-child(2){border-top:1px solid var(--line);padding-top:23px}
  .sub{gap:4px 17px}
- .project-meta>div{grid-template-columns:24% 1fr}
  .topic{grid-template-columns:31% minmax(0,1fr)}
 }
 @media(min-width:721px) and (max-width:1050px) and (orientation:landscape){
@@ -344,11 +375,23 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .publication,.awards article{grid-template-columns:14% minmax(0,1fr);gap:12px}
  .topic{grid-template-columns:27% 1fr}
 }
+@media(min-width:1051px) and (max-width:1300px) and (orientation:landscape){
+ :root{--gutter:clamp(3.1vw,calc(15vw - 128px),5vw)}
+}
+@media(min-width:721px) and (orientation:landscape) and (max-height:750px),
+      (min-width:721px) and (max-width:1200px) and (orientation:landscape) and (max-height:810px){
+ main:has(#about:not([hidden])){padding-block:.95rem .25rem}
+ #about .about-copy p{line-height:1.48}
+ #about .about-copy p+p{margin-top:.6rem}
+ #about .panel-subtitle{margin-bottom:.45rem}
+ #academic-journey{margin-top:1rem;--gap:.7rem}
+ .school-card{padding-block:.65rem;row-gap:.5rem}
+ #about .after-content{margin-top:0}
+}
 @media(min-width:721px) and (orientation:landscape) and (max-height:680px){
- #academic-journey .school-card{--mark:clamp(32px,14.5cqi,6.5svh);padding-block:clamp(11px,2svh,var(--pad));row-gap:max(10px,2svh)}
+ #academic-journey .school-card{padding-block:.65rem;row-gap:.5rem}
 }
 @media(min-width:721px) and (orientation:landscape) and (max-height:650px){
- :root{--foot:1rem}
  .rail{padding-block:1.4rem;gap:.9rem;justify-content:space-between}
  .portrait img{max-height:29svh;object-position:49% 15%;transform:scale(1.14)}
  .roles{gap:.8rem}
@@ -377,7 +420,7 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .rail.all-roles .role-toggle:after{content:'−'}
  .heading{align-items:center;gap:5px 20px}
  .sub{gap:8px 22px}
- .sub a,.heading>.text-link{min-height:40px;font-size:14px}
+ .sub a{min-height:40px;font-size:14px}
  .contact-copy .contact-email{margin:4px 0 18px}
  .topic{gap:18px}
  .service-highlights{gap:18px}
@@ -387,9 +430,7 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .rail{max-height:none;overflow:visible}
  .nav nav{gap:6px}
  #academic-journey{--gap:clamp(10px,2.75vw,20px)}
- .projects-grid{grid-template-columns:1fr}
  .publication,.awards article{grid-template-columns:12% 1fr}
- .project-meta>div{grid-template-columns:28% 1fr}
  main{padding:25px 0}
 }
 @media(min-width:600px) and (max-width:759px) and (orientation:portrait){
@@ -420,15 +461,9 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
   .rail-links{grid-area:2/2/3/3;margin:2.4vw 0 0;align-self:start;gap:1.4vw;font-size:clamp(12px,1.54vw,27px)}
   .rail-links a{min-height:0}
   .nav nav a{font-size:1rem}
-  #journey{padding-top:1.75rem}
-  main:has(#journey:not([hidden])){padding:0 0 3vw}
   .shell{display:flex;flex-direction:column}
   .body-pane{flex:1}
-  main:has(#journey:not([hidden])),#journey{display:flex;flex-direction:column;flex:1}
-  #academic-journey{flex:1;max-height:92vw}
-  .school-card{--mark:clamp(44px,15cqi,4.5rem);--pad:7.5cqi}
-  .org strong{font-size:clamp(20px,6.3cqi,1.65rem)}
-  .org>span{font-size:1rem}
+  .school-card{--mark:clamp(42px,12cqi,3.5rem)}
 }
 /* On phones the two profile actions share the columns of the journey cards. */
 @media(max-width:599px){
@@ -491,15 +526,9 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  }
  .school-more{width:17px;align-self:center;margin:0;border:0}
  .school-more:before,.school-more:after{width:70%}
- /* The wordmark identifies the school visually. Keep the name in the button's accessible label. */
- .school-card .org{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- .org time,.org>span{display:none}
- .school-records{
-  grid-area:2/1/3/-1;display:grid;gap:clamp(13px,4vw,18px);
-  color:var(--ink);font-size:clamp(12px,3.65vw,16px);line-height:1.32;font-weight:560
- }
- .school-records>span{display:grid;gap:4px}
+ .school-records{gap:clamp(13px,4vw,18px);font-size:clamp(12px,3.65vw,16px)}
  .school-records>span>span{letter-spacing:-.024em}
+ #school-0 .school-records>span:first-child>span,#school-1 .school-records>span:first-child>span{min-height:2.64em}
  .school-records time{font-size:clamp(11.5px,3.2vw,14px);color:var(--secondary);font-weight:450}
 }
 @media(max-width:490px){
@@ -514,21 +543,23 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .topic img{aspect-ratio:1.68}
  .actions{margin-top:10px}
  .scholar-panel{padding:19px 14px}
+ .publication-note{column-gap:1em;font-size:clamp(12px,3.2vw,14px)}
+ .teaching-school+.teaching-school{margin-top:2.3rem}
  .scholar-metrics,.visitor-compact-stats{gap:7px}
  .scholar-metrics strong,.visitor-compact-stats strong{font-size:28px}
  .scholar-metrics span,.visitor-compact-stats span{font-size:12px}
  .scholar-panel p{font-size:11px}
  .appointment-heading{display:block}
  .appointment-location{display:block;margin-top:4px}
- .project-meta>div{grid-template-columns:30% 1fr}
- .project-card h3,.news-item h3{font-size:20px}
+ .news-item h3{font-size:20px}
  .contact-links{display:grid;grid-template-columns:1fr 1fr;gap:15px}
  .timeline-item{padding-left:19px}
  #visitors table{font-size:13px}
 }
 @media(max-width:360px){
+ .publication-note{column-gap:.75em;letter-spacing:-.02em}
  .nav-more:after{margin-left:0}
- .sub a,.heading>.text-link{font-size:13px}
+ .sub a{font-size:13px}
  .visitor-card-heading span{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

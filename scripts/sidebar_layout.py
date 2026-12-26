@@ -4,13 +4,13 @@ from html import escape
 from lxml import html
 
 NAV = {
-    'journey': 'Journey', 'about': 'About', 'research': 'Research', 'projects': 'Projects',
+    'about': 'About', 'research': 'Research', 'projects': 'Projects',
     'publications': 'Papers', 'teaching': 'Teaching', 'service': 'Service & Awards', 'news': 'News',
 }
 
 # Keep the primary routes in the header. Secondary links only lead to other views.
 RELATED = {
-    'journey': [('/#experience', 'Full history')],
+    'about': [('/#experience', 'Full history')],
     'news': [('/year-archive/', 'News archive')],
 }
 
@@ -27,21 +27,20 @@ def after_heading(node):
     return ''.join(markup(child) for child in list(node)[1:] if isinstance(child.tag, str))
 
 
-def panel(anchor, section, title, body, subtitle='', action=''):
+def panel(anchor, section, title, body, subtitle=''):
     links = ''.join(f'<a href="{url}">{label} <span aria-hidden="true">→</span></a>'
                     for url, label in RELATED.get(anchor, []))
     related = f'<nav class="sub after-content" aria-label="Related pages">{links}</nav>' if links else ''
     # The selected navigation link labels the tab visually. Keep its heading
     # in the document outline, and show titles on secondary pages as usual.
-    tag = 'h1' if anchor == 'journey' else 'h2'
+    tag = 'h1' if anchor == 'about' else 'h2'
     if anchor in NAV:
         heading = f'<{tag} class="visually-hidden">{title}</{tag}>'
     else:
         heading = f'<div class="heading"><{tag}>{title}</{tag}></div>'
     label = f'<p class="panel-subtitle">{subtitle}</p>' if subtitle else ''
-    tools = f'<div class="heading panel-actions">{action}</div>' if action else ''
     return f"""<section id="{anchor}" class="pane" data-section="{section}" data-title="{title}">
-{heading}{label}{tools}
+{heading}{label}
 {body}
 {related}
 </section>"""
@@ -98,31 +97,20 @@ class Sidebar:
         schools = self.byid('academic-journey').findall('.//li')
         for i, (li, records, labels) in enumerate(zip(schools, entries, titles, strict=True)):
             title = txt(li.find('a/strong'))
-            periods = txt(li.find('a/span[@class="overview-date"]')).split(' · ')
-            if records[0].get('id') == 'lancaster-lecturer':
-                # The Lancaster appointments are separated by a year at Imperial.
-                periods.append(escape(records[1][0].text.strip().replace('June ', 'Jun ')))
-            date = periods[0] + ''.join(f' <span class="prior-date">{p}</span>' for p in periods[1:])
-            summary = escape(labels[0]) + ''.join(
-                f' <span class="prior-role">{escape(label)}</span>' for label in labels[1:])
             logo = markup(li.find('a/span/img'))
             details = []
-            # On phone cards, put each role directly above its dates.
+            # Pair each role with its own dates in both wide and narrow cards.
             compact = []
-            for number, (entry, label) in enumerate(zip(records, labels, strict=True)):
+            for entry, label in zip(records, labels, strict=True):
                 period = entry[0].text.strip()
                 short = ' '.join(w[:3] if w in month_name else w for w in period.split())
-                # Give the two current appointments the same two-line rhythm.
-                role = escape(label)
-                if number == 0 and i in (0, 1):
-                    role = role.replace(' ', '<br>', 1)
-                compact.append(f'<span><span>{role}</span><time>{escape(short)}</time></span>')
+                compact.append(f'<span><span>{escape(label)}</span><time>{escape(short)}</time></span>')
                 detail = ''.join(markup(p) for p in entry.findall('./p')
                                  if p.get('class') not in ('small-label', 'supervisor-credentials'))
                 details.append(f'<article><time>{escape(period)}</time>{detail}</article>')
             rows.append(f"""<details class="university" id="school-{i}">
 <summary class="school-card">
-<span class="org"><time>{date}</time><strong>{title}</strong><span>{summary}</span></span>
+<strong class="visually-hidden">{title}</strong>
 <span class="crest" aria-hidden="true">{logo}</span>
 <span class="school-more" aria-hidden="true"></span>
 <span class="school-records">{''.join(compact)}</span></summary>
@@ -159,23 +147,21 @@ class Sidebar:
         service = self.index.find('.//section[@class="section recognition-section"]')
         contact = after_heading(get('contact').find('div[@class="contact-copy"]'))
         panes = [
-            panel('journey', 'journey', 'Academic journey', self.journey()),
-            panel('about', 'about', 'About', markup(get('about')[1]),
+            panel('about', 'about', 'About', markup(get('about')[1]) + self.journey(),
                   txt(self.index.find('.//div[@class="hero-intro"]/p'))),
-            panel('experience', 'journey', 'Experience &amp; education', markup(get('experience')[1])),
+            panel('experience', 'about', 'Experience &amp; education', markup(get('experience')[1])),
             panel('research', 'research', 'Research', self.research()),
             panel('projects', 'projects', 'Research projects', after_heading(get('projects'))),
-            panel('publications', 'publications', 'Selected papers', after_heading(pubs),
-                  action=markup(pubs[0].find('a'))),
+            panel('publications', 'publications', 'Selected papers', after_heading(pubs)),
             panel('teaching', 'teaching', 'Teaching', after_heading(get('teaching'))),
             panel('service', 'service', escape(NAV['service']),
                   '<div id="recognition-title">' + after_heading(service) + '</div>'),
             panel('news', 'news', 'News', after_heading(get('news'))),
             panel('contact', 'contact', 'Get in touch', f'<div class="contact-copy">{contact}</div>' + visitors),
         ]
-        return self.shell('\n'.join(panes), 'journey')
+        return self.shell('\n'.join(panes), 'about')
 
     def article(self, route, inner):
         key = {'portfolio': 'research', 'posts': 'news', 'year-archive': 'news',
-               'teaching': 'teaching'}.get(route.split('/')[1], 'journey')
+               'teaching': 'teaching'}.get(route.split('/')[1], 'about')
         return self.shell('<div class="article-view">' + inner + '</div>', key)

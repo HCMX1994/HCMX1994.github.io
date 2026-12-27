@@ -333,14 +333,15 @@ main{
   .teaching-grid{grid-template-columns:1fr}
   .teaching-card{padding-block:1rem}
 }
-/* One continuous paper list with an aligned year column. */
+/* Keep the IEEE issue month and year together in the date column. */
 .publication-list{overflow:clip}
-.publication{display:grid;grid-template-columns:clamp(5.6rem,13%,8rem) minmax(0,1fr)}
+.publication{display:grid;grid-template-columns:clamp(7.5rem,13%,8rem) minmax(0,1fr)}
 .publication+.publication{border-top:1px solid var(--line)}
 .publication-year{
   font-size:var(--medium);line-height:1.25;font-weight:580;color:var(--teal);
   background:#f2f7f6;border-right:1px solid var(--line);padding:1.16rem .6rem;text-align:center
 }
+.publication-year time{font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
 .publication-year span{display:block;font-size:var(--small);margin-top:6px;color:var(--secondary);font-weight:400}
 .publication>div:last-child{padding:1rem var(--card-pad) 1.08rem}
 .publication h3{margin:.28rem 0 .44rem;text-wrap:pretty}
@@ -524,7 +525,7 @@ th,td{padding:9px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere
  .rail-links a{gap:.36em;min-height:36px}
  .rail{max-height:none;overflow:visible}
  .nav nav{gap:6px}
- .publication,.awards article{grid-template-columns:12% 1fr}
+ .awards article{grid-template-columns:12% 1fr}
  main{padding:25px 0}
 }
 /* Leave room for Service & Awards just above the phone menu breakpoint. */

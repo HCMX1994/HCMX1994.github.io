@@ -192,11 +192,11 @@ main{
 .about-copy .term{white-space:nowrap}
 .about-copy a.person-link{
   color:#00668c;font-weight:550;
-  text-decoration:underline solid #81b6c4 1px;text-underline-offset:.17em;
-  transition:color .18s ease,text-decoration-color .18s ease
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em;
+  transition:color .18s ease
 }
 .about-copy a.person-link:is(:hover,:focus-visible,:active){
-  color:#004b69;text-decoration-color:currentColor
+  color:#004b69
 }
 @media(max-width:599px){
   /* Keep a consistent line length for the longer engineering terms on phones. */

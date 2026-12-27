@@ -188,7 +188,6 @@ main{
   color:#344e53;line-height:1.7;text-align:justify;text-align-last:start;
   text-justify:inter-word;text-wrap:wrap;-webkit-hyphens:none;hyphens:none
 }
-.about-copy .lead{color:var(--ink);font-weight:460}
 .about-copy p+p{margin-top:1.1rem}
 .about-copy .term{white-space:nowrap}
 .about-copy a{color:var(--teal);font-weight:550}

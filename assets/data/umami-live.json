@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-27T10:59:36.924+00:00",
+  "captured_at": "2026-12-27T15:28:00.831+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 74,
+  "current_month_visitors": 76,
   "totals": {
-    "visits": 785,
-    "pageviews": 1109
+    "visits": 789,
+    "pageviews": 1113
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 398
+      "visits": 399
     },
     {
       "code": "SG",
@@ -46,6 +46,10 @@
       "visits": 8
     },
     {
+      "code": "CN",
+      "visits": 6
+    },
+    {
       "code": "AR",
       "visits": 4
     },
@@ -60,10 +64,6 @@
     {
       "code": "MX",
       "visits": 4
-    },
-    {
-      "code": "CN",
-      "visits": 3
     },
     {
       "code": "PK",
@@ -172,7 +172,7 @@
     {
       "country": "GB",
       "name": "Wembley",
-      "visits": 155
+      "visits": 156
     },
     {
       "country": "GB",
@@ -230,6 +230,11 @@
       "visits": 6
     },
     {
+      "country": "CN",
+      "name": "Xi'an",
+      "visits": 5
+    },
+    {
       "country": "US",
       "name": "San Jose",
       "visits": 5
@@ -253,11 +258,6 @@
       "country": "US",
       "name": "El Segundo",
       "visits": 4
-    },
-    {
-      "country": "CN",
-      "name": "Xi'an",
-      "visits": 3
     },
     {
       "country": "GB",
@@ -472,6 +472,11 @@
     {
       "country": "CL",
       "name": "Valparaíso",
+      "visits": 1
+    },
+    {
+      "country": "CN",
+      "name": "Nanjing",
       "visits": 1
     },
     {

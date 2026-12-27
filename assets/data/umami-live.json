@@ -3,19 +3,19 @@
   "source": "Umami",
   "website_id": "d8c1f3fa-cb3e-4753-9aba-a78aa9a99836",
   "domain": "hcmx1994.github.io",
-  "captured_at": "2026-12-26T23:47:09.192+00:00",
+  "captured_at": "2026-12-27T00:27:25.921+00:00",
   "started_at": "2026-09-24T17:17:56.509+00:00",
   "timezone": "Europe/London",
   "current_month": "2026-12",
-  "current_month_visitors": 69,
+  "current_month_visitors": 71,
   "totals": {
-    "visits": 778,
-    "pageviews": 1096
+    "visits": 780,
+    "pageviews": 1098
   },
   "countries": [
     {
       "code": "GB",
-      "visits": 393
+      "visits": 394
     },
     {
       "code": "SG",
@@ -86,6 +86,10 @@
       "visits": 2
     },
     {
+      "code": "CN",
+      "visits": 2
+    },
+    {
       "code": "DE",
       "visits": 2
     },
@@ -111,10 +115,6 @@
     },
     {
       "code": "CL",
-      "visits": 1
-    },
-    {
-      "code": "CN",
       "visits": 1
     },
     {
@@ -277,6 +277,11 @@
     {
       "country": "BD",
       "name": "Dhaka",
+      "visits": 2
+    },
+    {
+      "country": "CN",
+      "name": "Xi'an",
       "visits": 2
     },
     {
@@ -465,11 +470,6 @@
       "visits": 1
     },
     {
-      "country": "CN",
-      "name": "Xi'an",
-      "visits": 1
-    },
-    {
       "country": "DE",
       "name": "Frankfurt am Main",
       "visits": 1
@@ -542,6 +542,11 @@
     {
       "country": "GB",
       "name": "Rochdale",
+      "visits": 1
+    },
+    {
+      "country": "GB",
+      "name": null,
       "visits": 1
     },
     {

@@ -9,7 +9,7 @@ import sys
 from unittest.mock import patch
 
 from update_wos import (EDITOR_LABEL, PROFILE_URL, RESEARCHER_ID, london_label, parse_counts,
-                        parse_observation, refresh, render_panel)
+                        parse_observation, refresh, render_panel, update_manual)
 
 NOW = datetime(2026, 9, 26, 8, tzinfo=timezone.utc)
 
@@ -86,6 +86,23 @@ class ReviewSnapshotTests(unittest.TestCase):
             fallback = render_panel(output, NOW)
             self.assertIn('View peer reviews', fallback)
             self.assertNotIn('<strong>0', fallback)
+
+    def test_manual_change_dates_the_counts_without_redating_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'wos.json'
+            previous = refresh(output, lambda: {'verified_peer_reviews': 236, 'verified_editor_records': 3}, NOW)
+            changed = datetime(2026, 12, 26, 15, 50, 57, tzinfo=timezone.utc)
+            data = update_manual(output, reviews=237, now=changed)
+            self.assertEqual(data['checked_at'], previous['checked_at'])
+            self.assertEqual(data['verified_editor_records'], 3)
+            self.assertEqual(update_manual(output, reviews=237, now=changed + timedelta(days=1)), data)
+            panel = render_panel(output, changed + timedelta(days=5))
+            self.assertIn('Last updated <time datetime="2026-12-26T15:50:57Z">26 Dec 2026, 15:50 GMT</time>', panel)
+            self.assertNotIn('Update pending', panel)
+            self.assertNotIn('Last verified', panel)
+            self.assertEqual(update_manual(output, editor_records=4, now=changed + timedelta(days=1))['verified_peer_reviews'], 237)
+            refresh(output, lambda: 238, changed + timedelta(days=2))
+            self.assertIn('Last verified', render_panel(output, changed + timedelta(days=2)))
 
     def test_editor_records_exact_label_and_optional(self):
         page = self.observation('234')

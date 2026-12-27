@@ -4,6 +4,7 @@ The homepage uses an owner-maintained snapshot; CI does not call the collector.
 Only the aggregate verified-review count is stored. No sign-in, private API,
 saved cookies, or review-level records are used.
 """
+import argparse
 import json
 import re
 import sys
@@ -82,6 +83,10 @@ def validate_snapshot(data):
     checked = datetime.fromisoformat(data['checked_at'].replace('Z', '+00:00'))
     if checked.tzinfo is None:
         raise ValueError('Verification time needs a timezone')
+    if 'updated_at' in data:
+        updated = datetime.fromisoformat(data['updated_at'].replace('Z', '+00:00'))
+        if updated.tzinfo is None or updated < checked:
+            raise ValueError('Invalid manual update time')
     if data['method'] not in ('public-profile-browser', 'public-profile-manual-check'):
         raise ValueError('Unknown verification method')
     return data
@@ -165,24 +170,47 @@ def refresh(output=OUTPUT, fetch=fetch_count, now=None):
     }
     if editor is not None:
         snapshot['verified_editor_records'] = editor
-    snapshot = validate_snapshot(snapshot)
+    write_snapshot(output, snapshot)
+    extra = f', {editor} editor records' if editor is not None else ''
+    print(f'WoS public profile verified: {count} peer reviews{extra}.')
+    return snapshot
+
+
+def write_snapshot(output, snapshot):
+    validate_snapshot(snapshot)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(snapshot, indent=2) + '\n', encoding='utf-8')
     temporary.replace(output)
-    extra = f', {editor} editor records' if editor is not None else ''
-    print(f'WoS public profile verified: {count} peer reviews{extra}.')
-    return snapshot
+
+
+def update_manual(output=OUTPUT, *, reviews=None, editor_records=None, now=None):
+    """Save owner-supplied changes without claiming a new profile check."""
+    data = validate_snapshot(json.loads(output.read_text(encoding='utf-8')))
+    changed = False
+    for key, count in (('verified_peer_reviews', reviews), ('verified_editor_records', editor_records)):
+        if count is not None and data.get(key) != count:
+            data[key] = count
+            changed = True
+    if changed:
+        now = now or datetime.now(timezone.utc)
+        data['updated_at'] = now.isoformat(timespec='seconds').replace('+00:00', 'Z')
+        write_snapshot(output, data)
+    return data
 
 
 def render_panel(output=OUTPUT, now=None):
     """Render the saved value into HTML, including when JavaScript is disabled."""
     try:
         data = validate_snapshot(json.loads(output.read_text(encoding='utf-8')))
-        checked = datetime.fromisoformat(data['checked_at'].replace('Z', '+00:00'))
+        timestamp = data.get('updated_at', data['checked_at'])
+        moment = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+        manual = 'updated_at' in data
+        caption = 'Last updated' if manual else 'Last verified'
         now = now or datetime.now(timezone.utc)
-        pending = ' · Update pending' if data['method'] == 'public-profile-browser' and (now - checked).total_seconds() > 3 * 86400 else ''
-        label = london_label(checked)
+        stale = not manual and data['method'] == 'public-profile-browser' and now - moment > timedelta(days=3)
+        pending = ' · Update pending' if stale else ''
+        label = london_label(moment)
 
         def metric(value, text):
             return (f'<a class="review-metric-link" href="{PROFILE_URL}">'
@@ -197,14 +225,21 @@ def render_panel(output=OUTPUT, now=None):
             aria = 'Web of Science verified peer reviews and editor records'
         return (f'<div class="review-metric" aria-label="{aria}">'
                 f'<div class="review-metric-items">{items}</div>'
-                f'<p>Last verified <time datetime="{escape(data["checked_at"])}">{label}</time>{pending}</p></div>')
+                f'<p>{caption} <time datetime="{escape(timestamp)}">{label}</time>{pending}</p></div>')
     except (OSError, ValueError, KeyError, TypeError):
         return f'<p><a class="person-link" href="{PROFILE_URL}">View peer reviews on Web of Science ↗</a></p>'
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--reviews', type=int, help='Manually set the peer review count')
+    parser.add_argument('--editor-records', type=int, help='Manually set the editor record count')
+    args = parser.parse_args()
     try:
-        refresh()
+        if args.reviews is not None or args.editor_records is not None:
+            update_manual(reviews=args.reviews, editor_records=args.editor_records)
+        else:
+            refresh()
         return 0
     except Exception as error:
         # Browser errors can include session URLs. Log only the error type.

@@ -152,8 +152,8 @@ main{
 }
 .school-records>span{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
 .school-records>span>span{letter-spacing:-.018em;text-wrap:balance}
-.school-records time{color:var(--secondary);font-weight:450;font-size:var(--small);white-space:nowrap}
-.school-records .present{color:var(--teal)}
+.school-records time{color:var(--secondary);font-weight:450;font-size:var(--small);white-space:nowrap;flex-shrink:0}
+.school-records .present{color:var(--teal);font-weight:700}
 @container school (min-width:20rem) and (max-width:24rem){
   .school-card{padding-inline:.73rem}
   .school-records{font-size:var(--small);letter-spacing:-.012em}
